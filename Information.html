@@ -530,8 +530,8 @@ main footer{max-width:none;margin:24px 0 0}
     <h2>提示詞</h2>
     <div id="output" class="outputbox" role="region" aria-label="提示詞" aria-live="polite"><span class="empty">填寫教學資料後，按「產生提示詞」。</span></div>
     <div class="actions">
-      <button class="primary" type="button" id="copy" disabled>複製提示詞</button>
-      <button class="secondary" type="button" id="download" disabled>下載 TXT</button>
+      <button class="primary" type="button" id="copy">複製提示詞</button>
+      <button class="secondary" type="button" id="download">下載 TXT</button>
     </div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </section>
@@ -553,8 +553,6 @@ let currentPrompt = "";
 function clearPrompt(message=''){
   currentPrompt = '';
   $('output').innerHTML='<span class="empty">提示詞尚未產生，或輸入資料已變更。請重新產生。</span>';
-  $('copy').disabled = true;
-  $('download').disabled = true;
   $('status').textContent = message;
 }
 function invalidatePrompt(){
@@ -602,18 +600,16 @@ function buildPrompt(){
 四、B 卷：使用相同欄位及資訊項目順序，B 向 A 詢問。兩卷內容互補；未知欄留空並附簡短句型提示，不得洩漏答案；相同資訊項目的答案類型須一致。\n五、教師專用答案與檢核（與學生版清楚分開）：提供完整答案母表、A／B 標準答案、每列答案來源及資訊掌握者；檢查答案唯一、互補、無洩漏、問句有效、雙向負擔均衡及 TBCL 難度。未通過項目須列出原因與修正，不可只宣稱通過。\n\n以口頭互動為主、書面記錄為輔；完整句作答只在符合程度且有教學價值時要求。只輸出可執行的工作單，不要添加不必要的問答。\n${extra ? '\n【教師補充要求】\n'+extra+'\n' : ''}請直接產出完整工作單與教師檢核。`;
   currentPrompt=prompt;
   $('output').textContent=prompt;
-  $('copy').disabled = false;
-  $('download').disabled = false;
   $('status').textContent='已產生提示詞，請檢查內容後複製。';
 }
 $('generate').addEventListener('click',buildPrompt);
 $('copy').addEventListener('click',async()=>{
-  if(!currentPrompt){alert('請先產生提示詞。');return;}
+  if(!currentPrompt){$('status').textContent='請先產生提示詞。';return;}
   try{await navigator.clipboard.writeText(currentPrompt);$('status').textContent='已複製提示詞。';}
   catch(e){const t=document.createElement('textarea');t.value=currentPrompt;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();$('status').textContent=ok?'已複製提示詞。':'瀏覽器未允許複製，請手動選取提示詞。';}
 });
 $('download').addEventListener('click',()=>{
-  if(!currentPrompt){alert('請先產生提示詞。');return;}
+  if(!currentPrompt){$('status').textContent='請先產生提示詞。';return;}
   const blob=new Blob([currentPrompt],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='資訊落差工作單生成提示詞.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
