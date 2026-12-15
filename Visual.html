@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>華語語法點視覺化教學素材提示詞生成器</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+
+/* ============================================================
+   華語教學輔助工具 · 共用視覺樣式
+   紙感底色／深綠主色／宋體標題／圓角卡片
+   ============================================================ */
+:root{
+  --paper:#f7f2e7;
+  --card:#fffdf7;
+  --ink:#2a2720;
+  --ink-soft:#4b463c;
+  --muted:#7c7566;
+  --line:#e6dcc6;
+  --line-strong:#dbcfb6;
+  --accent:#2f6b5e;
+  --accent-dark:#245448;
+  --accent-soft:#e7f0ec;
+  --warm:#fdf6e8;
+  --warm-line:#ecdfc2;
+  --ok:#1f8a5b;
+  --bad:#b3453f;
+  --radius:18px;
+  --shadow:0 6px 22px rgba(80,66,38,.07);
+  --serif:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU","Microsoft JhengHei",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 版面 ---------- */
+.container,.wrap,main{
+  display:block;
+  max-width:920px;
+  margin:0 auto;
+  padding:40px 20px 64px;
+}
+main{min-width:0}
+.hidden{display:none !important}
+
+/* ---------- 頁首 ---------- */
+header,.hero{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-left:6px solid var(--accent);
+  border-radius:var(--radius);
+  padding:26px 28px 24px;
+  margin:0 0 22px;
+  box-shadow:var(--shadow);
+  color:var(--ink);
+}
+body > header{max-width:880px;margin:28px auto 22px}
+body > header + main{padding-top:10px}
+.header-inner{max-width:none;width:auto}
+
+.kicker,.eyebrow{
+  display:block;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.24em;
+  color:var(--accent);
+  text-transform:uppercase;
+  margin:0 0 9px;
+  background:none;
+  border:0;
+  padding:0;
+  border-radius:0;
+}
+h1{
+  font-family:var(--serif);
+  font-size:28px;
+  line-height:1.34;
+  font-weight:800;
+  letter-spacing:.01em;
+  margin:0 0 10px;
+  color:var(--ink);
+}
+.sub,.subtitle,.intro,header p,.hero .sub,header p.sub{
+  margin:0;
+  max-width:720px;
+  color:var(--muted);
+  font-size:14.5px;
+  line-height:1.85;
+}
+header .hint{margin-top:10px}
+
+/* ---------- 卡片 ---------- */
+.card,.panel,.steps{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:24px 26px;
+  margin:0 0 18px;
+  box-shadow:var(--shadow);
+}
+.panel{overflow:visible}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:0;
+  margin:0 0 18px;
+  border-bottom:0;
+  background:none;
+}
+.panel-body{padding:0}
+.panel-head h2{margin:0}
+.output-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:0 0 12px;
+}
+.output-head .section-title{margin:0}
+
+/* ---------- 標題 ---------- */
+h2,h3{color:var(--ink)}
+.card h2,.panel h2,.steps h2,.output-head h2{
+  font-family:var(--serif);
+  font-size:17.5px;
+  font-weight:700;
+  line-height:1.4;
+  letter-spacing:.01em;
+  margin:0 0 16px;
+  padding:0 0 0 12px;
+  border:0;
+  border-left:4px solid var(--accent);
+  color:var(--ink);
+}
+h2.section-title{
+  font-family:var(--serif);
+  font-size:17.5px;
+  font-weight:700;
+  margin:0 0 16px;
+  padding:0 0 0 12px;
+  border-left:4px solid var(--accent);
+  color:var(--ink);
+}
+.section-title{
+  font-size:13.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  color:var(--accent);
+  margin:24px 0 12px;
+  padding:0 0 0 10px;
+  border-left:3px solid var(--accent);
+  border-bottom:0;
+}
+.section-title:first-child{margin-top:0}
+.smalltitle{
+  font-family:var(--serif);
+  font-size:15px;
+  font-weight:700;
+  color:var(--ink);
+  margin:22px 0 8px;
+}
+
+/* ---------- 表單 ---------- */
+label,.field-label{
+  display:block;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--ink-soft);
+  margin:0 0 7px;
+  padding:0;
+  letter-spacing:.01em;
+}
+.card > label,.panel > label,.panel-body > label,.panel-body > .field > label:first-child{margin-top:0}
+.card > label + input,.card > label + textarea,.card > label + select,
+.card > input + label,.card > textarea + label,.card > select + label,
+.card > textarea + label,.card > .hint + label{margin-top:18px}
+.field{margin:0 0 16px}
+input,textarea,select{
+  width:100%;
+  font-family:inherit;
+  font-size:14.5px;
+  line-height:1.65;
+  color:var(--ink);
+  background:#fffef9;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  padding:11px 13px;
+  transition:border-color .15s,box-shadow .15s;
+}
+textarea{min-height:92px;resize:vertical}
+textarea.tall{min-height:150px}
+input:focus,textarea:focus,select:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(47,107,94,.13);
+}
+input::placeholder,textarea::placeholder{color:#b0a795}
+.hint{
+  font-size:12.5px;
+  line-height:1.75;
+  color:var(--muted);
+  margin-top:6px;
+}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{
+  display:block;
+  font-size:13.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  color:var(--accent);
+  margin:22px 0 10px;
+  padding:0 0 0 10px;
+  border-left:3px solid var(--accent);
+}
+select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#8c8471 50%),linear-gradient(135deg,#8c8471 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  padding-right:38px;
+}
+
+/* ---------- 欄位排列 ---------- */
+.row,.grid,.grid2,.two-col{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px 18px;
+}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+.layout{display:grid;grid-template-columns:1fr;gap:0}
+
+/* ---------- 勾選／單選 ---------- */
+.checks{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px 18px;
+  margin:0;
+}
+.checks label,.checks span{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  font-size:13.5px;
+  font-weight:500;
+  line-height:1.65;
+  color:var(--ink-soft);
+  margin:0;
+}
+.checks input[type=checkbox]{
+  width:auto;
+  flex:0 0 auto;
+  margin:4px 0 0;
+  accent-color:var(--accent);
+}
+.radios{display:grid;gap:9px;margin:0}
+.radios span{display:flex;align-items:flex-start;gap:8px}
+.radios label{
+  font-size:13.5px;
+  font-weight:500;
+  line-height:1.65;
+  color:var(--ink-soft);
+  margin:0;
+}
+.radios input[type=radio]{
+  width:auto;
+  flex:0 0 auto;
+  margin:5px 0 0;
+  accent-color:var(--accent);
+}
+
+/* ---------- 按鈕 ---------- */
+button{
+  font-family:inherit;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.2;
+  border:1px solid transparent;
+  border-radius:10px;
+  padding:12px 20px;
+  margin:14px 0 0;
+  background:var(--accent);
+  color:#fff;
+  cursor:pointer;
+  transition:background .15s,color .15s,transform .1s;
+}
+button:hover{filter:none;background:var(--accent-dark);color:#fff}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary,.success,.copy{background:var(--accent);color:#fff}
+.primary:hover,.success:hover,.copy:hover{background:var(--accent-dark);color:#fff}
+.secondary{background:var(--accent-soft);color:var(--accent-dark);border-color:#d3e3dd}
+.secondary:hover{background:#dae9e3;color:var(--accent-dark)}
+.ghost{background:#efe8d8;color:#5d5445;border-color:#e3d9c5}
+.ghost:hover{background:#e7dfcb;color:#5d5445}
+button.small{
+  padding:8px 14px;
+  font-size:12.5px;
+  border-radius:9px;
+  margin:8px 8px 0 0;
+  background:var(--accent-soft);
+  color:var(--accent-dark);
+  border-color:#d3e3dd;
+}
+button.small:hover{background:#dae9e3;color:var(--accent-dark)}
+.actions,.btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin:20px 0 0;
+}
+.actions button,.btn-row button,.panel-head button,.output-head button{margin:0}
+
+/* ---------- 提示詞輸出區 ---------- */
+pre,#output,#promptOut,#promptOutput,.outputbox,.output{
+  background:#fbf7ec;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px 18px;
+  color:#3e3a31;
+  font-family:inherit;
+  font-size:13.5px;
+  line-height:1.9;
+  white-space:pre-wrap;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+}
+#output,#promptOut,#promptOutput,.outputbox,.output{
+  min-height:300px;
+  max-height:none;
+  overflow:auto;
+}
+pre{margin:6px 0;font-size:13px;line-height:1.8}
+.output-wrap{position:static}
+
+/* ---------- 判斷結果 ---------- */
+.result{
+  background:var(--accent-soft);
+  border:1px solid #cfe0da;
+  border-left:4px solid var(--accent);
+  border-radius:12px;
+  padding:16px 18px;
+  margin-top:16px;
+}
+.verdict{font-family:var(--serif);font-size:17px;font-weight:800;margin-bottom:6px}
+.v-ok{color:var(--ok)}
+.v-bad{color:var(--bad)}
+.result p{margin:8px 0;font-size:14px;line-height:1.8}
+.result strong{color:var(--accent-dark)}
+.prompt-block{margin-top:14px}
+.prompt-block h3{
+  font-size:14px;
+  font-weight:800;
+  color:var(--accent-dark);
+  margin:16px 0 6px;
+}
+
+/* ---------- 說明區 ---------- */
+.note,.notice{
+  background:var(--warm);
+  border:1px solid var(--warm-line);
+  border-radius:12px;
+  padding:12px 15px;
+  margin:16px 0 0;
+  font-size:12.8px;
+  line-height:1.8;
+  color:#6b5f49;
+}
+.note strong,.notice strong{color:#544936}
+.pill{
+  display:inline-block;
+  background:var(--accent-soft);
+  color:var(--accent-dark);
+  border-radius:999px;
+  padding:4px 11px;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.06em;
+}
+.status{
+  display:inline-block;
+  margin:0;
+  color:var(--accent);
+  font-size:12.5px;
+  font-weight:600;
+}
+.panel-head .status,.output-head .status{margin-left:auto}
+.empty{color:#a89f8d}
+
+/* ---------- 選項卡片（易混漢字） ---------- */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode-option{position:relative}
+.mode-option input{position:absolute;opacity:0;pointer-events:none;width:auto}
+.mode-card{
+  display:block;
+  height:100%;
+  background:#fffef9;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:14px 16px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.mode-card strong{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.mode-card span{display:block;color:var(--muted);font-size:12.5px;line-height:1.65}
+.mode-option input:checked + .mode-card{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  box-shadow:0 0 0 3px rgba(47,107,94,.09);
+}
+.mode-icon{
+  width:28px;height:28px;
+  display:grid;place-items:center;
+  border-radius:8px;
+  background:var(--accent);
+  color:#fff;
+  font-family:var(--serif);
+  font-size:14px;
+  margin-bottom:9px;
+}
+
+/* ---------- 清單 ---------- */
+ul,ol{padding-left:22px;margin:0}
+ul{font-size:14px;color:var(--ink-soft);line-height:1.85}
+li{margin:6px 0}
+.steps ol{margin:0;padding-left:22px;font-size:14px;color:var(--ink-soft);line-height:1.9}
+
+
+/* ---------- 版面節奏統一 ---------- */
+.row,.row3,.grid2,.two-col{margin:0 0 16px}
+.row>.field,.row3>.field,.grid2>.field,.two-col>.field{margin:0}
+.actions + .status{display:block;margin-top:12px}
+.card > button:first-of-type{margin-top:0}
+
+/* ---------- 頁尾 ---------- */
+footer{
+  max-width:920px;
+  margin:26px auto 0;
+  padding:16px 0 0;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+  text-align:left;
+}
+main footer{max-width:none;margin:24px 0 0}
+.panel footer,section footer{max-width:none;margin:18px 0 0;padding:14px 0 0}
+
+/* ---------- 回應式 ---------- */
+@media(max-width:760px){
+  .container,.wrap,main,body > header{padding-left:16px;padding-right:16px}
+  body > header{margin:16px auto 18px}
+  .container,.wrap,main{padding-top:26px;padding-bottom:44px}
+  body > header + main{padding-top:6px}
+  header,.hero{padding:22px 18px 20px;border-left-width:5px}
+  h1{font-size:22px}
+  .row,.row3,.grid,.grid2,.two-col,.mode-grid,.checks{grid-template-columns:1fr}
+  .card,.panel,.steps{padding:18px 16px}
+  .actions,.btn-row{gap:8px}
+  .actions button,.btn-row button{flex:1 1 auto}
+}
+
+/* ---------- 列印 ---------- */
+@media print{
+  body{background:#fff}
+  header,.hero,.card,.panel,.steps{box-shadow:none;break-inside:avoid}
+  .actions,.btn-row,button{display:none}
+}
+/* ---------- 卡片內子分區 ---------- */
+.fieldgroup{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
+.fieldgroup h3{
+  font-family:var(--serif);
+  font-size:15.5px;
+  font-weight:700;
+  letter-spacing:.01em;
+  margin:0 0 12px;
+  color:var(--ink);
+}
+  
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="kicker">華語教學輔助工具</div>
+  <h1>華語語法點視覺化教學素材提示詞生成器</h1>
+  <p class="sub">輸入語法點與例句，產生可直接交給 AI 圖像／影片工具的教學素材提示詞；複製後貼入 AI 工具使用。本工具只產生提示詞，不會自行呼叫 AI 或生成圖片、影片。系統會依語法結構與例句自動判斷合適的素材形式；判斷不確定時會標示原因，供教師核對。</p>
+</header>
+
+<section class="card">
+  <h2>教學資料</h2>
+  <div class="row">
+    <div class="field">
+      <label for="lesson">教材背景／單元（選填）</label>
+      <input id="lesson" placeholder="例如：第 3 課（可留空）">
+    </div>
+    <div class="field">
+      <label for="grammar">語法點 <span style="color:var(--bad)">（必填）</span></label>
+      <input id="grammar" placeholder="例如：雖然……但是……">
+    </div>
+  </div>
+  <div class="field">
+    <label for="example">例句 <span style="color:var(--bad)">（必填）</span></label>
+    <textarea id="example" placeholder="例如：雖然下雨，但是他還是出門了。"></textarea>
+  </div>
+  <div class="field">
+    <label for="scene">補充情境（選填）</label>
+    <input id="scene" placeholder="例如：戶外陰雨，人物撐傘走出門">
+  </div>
+  <div class="actions">
+    <button class="primary" onclick="analyze()">產生提示詞</button>
+    <button class="secondary" onclick="clearAll()">清除</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>提示詞</h2>
+  <div class="outputbox" id="output" role="region" aria-label="提示詞" aria-live="polite"><span class="empty">填寫教學資料後，按「產生提示詞」。</span></div>
+  <div class="actions">
+    <button class="primary" onclick="copyAll()">複製提示詞</button>
+    <button class="secondary" onclick="downloadTxt()">下載 TXT</button>
+  </div>
+  <div class="status" id="status"></div>
+</section>
+
+<section class="steps">
+  <h2>使用步驟</h2>
+  <ol>
+    <li>填寫「教學資料」各欄位；標示（選填）者可留空。</li>
+    <li>按「產生提示詞」，檢視系統建議的素材形式、判斷理由與教學重點；需要時調整教學資料後重新產生。</li>
+    <li>複製圖片、影片、對照圖或課堂活動提示詞，貼入相應的 AI 工具使用；成品仍須由教師檢查。</li>
+  </ol>
+</section>
+
+<footer>華語教學輔助工具｜單頁 HTML，可離線使用</footer>
+
+</main>
+
+<script>
+/* 精確語法索引：只接受完整語法名稱／明確別名，不以單字片段猜測。 */
+const KB=[
+ {k:"是……的",aliases:["是...的","是…的"],c:"焦點句",f:"image",r:"用於凸顯已發生事件的時間、地點、方式等資訊；須依例句確認焦點。",fo:"讓被凸顯的時間／地點／方式成為視覺焦點，其他資訊保持次要。",strategy:"單一場景加焦點框選或視覺聚焦；不自行添加例句沒有提供的事件。"},
+ {k:"過（經驗）",aliases:["V過","動詞＋過","經驗過"],c:"經驗貌",f:"contrast",r:"表示曾有某種經驗，重點是過去曾經發生、現在不一定正在進行。",fo:"對照「曾經有此經驗」與「現在的狀態」，避免呈現成正在做。",strategy:"左右對照：左側以回憶／過去情境表示曾有經驗，右側呈現現在；不可暗示動作此刻仍在進行。"},
+ {k:"才（時間／程度副詞）",aliases:["副詞才","才（晚／慢／少）"],c:"副詞·才",f:"video",r:"常表示事情發生得晚、慢，或數量／程度低於預期；需依例句判定具體語義。",fo:"以例句中的預期與實際結果形成可見落差。",strategy:"先建立合理預期，再呈現實際發生時間／數量；不可把「才」一律解釋成晚。"},
+ {k:"雖然……但是……",aliases:["雖然...但是...","雖然…但是…","雖然……可是……"],c:"轉折／讓步複句",f:"contrast",r:"前分句提出不利條件或讓步，後分句呈現與一般預期不同的結果。",fo:"同時呈現讓步條件與實際結果，突出兩者之間的反差。",strategy:"雙格對照或一個連貫場景；結果必須符合例句，不可把讓步條件畫成結果。"},
+ {k:"起來（動作開始）",aliases:["V起來（開始）","動詞起來（開始）"],c:"趨向／結果補語的引申用法",f:"video",r:"表示某動作或狀態開始出現，重點在由未開始到開始的變化。",fo:"清楚呈現動作／狀態從未出現到開始出現。",strategy:"以連續鏡頭呈現開始的轉折點；不可只呈現動作已持續很久的結果。"},
+ {k:"著（持續狀態）",aliases:["V著","動詞＋著"],c:"持續貌",f:"image",r:"表示動作或狀態持續，重點在某一狀態維持。",fo:"呈現穩定維持中的姿態或狀態。",strategy:"定格呈現持續狀態，避免畫成動作剛開始或已經結束。"},
+ {k:"一邊……一邊……",aliases:["一邊...一邊...","一邊…一邊…"],c:"同時進行",f:"video",r:"表示兩個動作同時進行，須讓兩個動作在同一時間段內可辨識。",fo:"同一人物或同一主體同步進行兩個動作。",strategy:"固定或穩定鏡頭，同時看見兩個動作；不可剪成先後發生。"},
+ {k:"離",aliases:["A離B"],c:"距離關係",f:"image",r:"表示兩地／兩物之間的距離關係，需有清楚參照點。",fo:"標明兩個位置及其相對距離。",strategy:"採簡潔平面位置圖；若未提供距離數值，不虛構公里或精確比例。"},
+ {k:"一點也不……",aliases:["一點也不...","一點都不……","一點都不..."],c:"強烈否定",f:"contrast",r:"強調完全否定某種狀態或行為，需由語境顯示否定範圍。",fo:"呈現被否定的狀態不存在，而非只表現程度稍低。",strategy:"用正反情境或程度刻度對照；不可用模糊表情代替否定語義。"},
+ {k:"還是……吧",aliases:["還是...吧","還是…吧","還是……吧！"],c:"建議／選擇",f:"video",r:"常用於提出較合適的選擇或建議，語氣需依上下文理解。",fo:"呈現提出建議的情境與對話對象的反應。",strategy:"呈現選項、提出建議及對方回應；不可只拍單人做決定而失去建議語用。"},
+ {k:"一點（少量／程度）",aliases:["一點"],c:"數量／程度",f:"image",r:"表示少量或較小程度，須依搭配詞與句意判定。",fo:"用可比較的份量或程度呈現「少量／稍微」。",strategy:"以大小或份量對比呈現；避免將「一點」誤解成位置上的點。"},
+ {k:"雙音節形容詞重疊",aliases:["形容詞重疊","AABB"],c:"形容詞重疊",f:"image",r:"常用來描寫狀態、樣態或程度，具體語義依形容詞而定。",fo:"呈現例句中形容詞所描述的具體狀態。",strategy:"以人物／物件狀態為主，不自行推論成情緒或誇張程度。"},
+ {k:"不太",aliases:["不太＋形容詞","不太＋動詞"],c:"程度副詞／否定",f:"contrast",r:"表示程度不高或不十分，語義需依後接成分判斷。",fo:"呈現「有，但程度不高」而非「完全沒有」。",strategy:"使用程度尺或兩種程度的對照，保留「不是完全否定」的差異。"},
+ {k:"方位詞",aliases:["左邊","右邊","上邊","下邊","裡邊","外邊","旁邊","前面","後面"],c:"方位詞",f:"image",r:"表示物件相對於參照物的位置。",fo:"參照物與目標物同時清楚出現，位置關係無歧義。",strategy:"使用簡潔空間示意圖；必要時可用箭頭／圖示輔助，不生成錯誤文字標籤。"},
+ {k:"哪裡都……",aliases:["哪裡都...","哪裡都…","哪兒都……"],c:"遍指／全面範圍",f:"contrast",r:"表示所有相關地點都符合某情況，重點是範圍全面。",fo:"多個不同地點都呈現同一情況。",strategy:"多格場景拼貼，所有格子呈現一致情況；避免只呈現單一地點。"},
+ {k:"……得不得了",aliases:["得不得了","…得不得了"],c:"程度補語",f:"image",r:"表示程度非常高，具體情緒或狀態依前面的詞語判定。",fo:"誇張但自然地呈現例句所指的高程度狀態。",strategy:"以可觀察的表情／狀態呈現高程度，不增加例句未提及的情節。"},
+ {k:"看起來",aliases:["看起来"],c:"推測／外觀評估",f:"image",r:"依觀察到的外觀或線索作出判斷，需同時呈現觀察依據與判斷對象。",fo:"觀察者、觀察線索及被評估對象清楚可見。",strategy:"畫面突出可觀察線索，不把推測結果呈現成已確認的客觀事實。"},
+ {k:"正在",aliases:["正在＋動詞"],c:"進行貌",f:"video",r:"表示某動作在參照時間正在進行，重點是動作尚未完成。",fo:"動作處於進行中途，不呈現為已完成。",strategy:"從動作中段開始並維持一段時間；不要只呈現開始或完成瞬間。"},
+ {k:"如果／要是……就……",aliases:["如果...就...","如果…就…","要是...就...","假設條件句"],c:"假設條件複句",f:"contrast",r:"建立假設條件與可能結果之間的關係，不代表條件已經發生。",fo:"清楚區分假設條件與推論結果。",strategy:"使用條件→結果流程圖或分支圖，標示為假設情境，不呈現成已發生的紀錄。"},
+ {k:"把字句",aliases:["把＋受詞＋動詞","把字句（處置）","把……放在／存在……"],c:"處置句",f:"video",r:"突出主語對受詞施加處置，以及受詞位置／狀態的變化。",fo:"同時呈現施事者、受事物件、動作及結果。",strategy:"依序呈現動作前、處置過程、結果狀態；結果必須符合例句。"},
+ {k:"除了……還……",aliases:["除了...還...","除了…還…","除了……也……"],c:"補充／累加",f:"image",r:"在已提及項目之外，再增加其他項目。",fo:"原有項目與新增項目都清楚出現，呈現累加而非取代。",strategy:"以並列清單式構圖呈現既有項目＋新增項目；不可把新增項目畫成替代品。"},
+ {k:"找到",aliases:["動詞＋到（找到）"],c:"結果補語／結果動詞",f:"video",r:"重點在尋找後達成發現目標的結果。",fo:"呈現尋找、發現目標及找到後的結果。",strategy:"分成搜尋過程與發現瞬間，明確呈現由未找到到找到的變化。"}
+];
+const LABEL={image:"單張示意圖",video:"短影片",contrast:"對照／流程圖",weak:"非視覺化口語／互動活動"};
+const $=id=>document.getElementById(id);
+function norm(t){return String(t).toLowerCase().replace(/[\s　]/g,"").replace(/[，。！？；：、]/g,"").replace(/[⋯…]/g,"").replace(/\.{2,}/g,"");}
+function matchKB(g){const t=norm(g);return KB.find(x=>[x.k,...x.aliases].some(a=>norm(a)===t))||null;}
+// 不要求使用者輸入省略號；常見關聯格式可直接以「因為所以」等形式輸入。
+const PAIRED_PATTERNS=[
+  {re:/因為.*所以/,name:"因果複句",r:"前分句說明原因，後分句呈現結果。",fo:"清楚區分原因與結果，讓因果方向一眼可辨。",strategy:"以「原因 → 結果」呈現；箭頭由原因指向結果，不添加例句沒有的因果。"},
+  {re:/只要.*就/,name:"條件複句",r:"前分句提出條件，後分句說明條件成立時的結果。",fo:"呈現條件與可能結果的對應關係。",strategy:"以「條件 → 結果」流程圖呈現；不可把尚未成立的條件畫成已發生事實。"},
+  {re:/除非.*(否則|才)/,name:"必要條件複句",r:"前分句提出必要條件，後分句說明條件不成立或成立時的結果，須依完整句式判斷。",fo:"突出必要條件，以及條件與結果之間的限制關係。",strategy:"以條件分支圖呈現成立／不成立的結果；不可省略否定或限制關係。"},
+  {re:/不但.*(而且|還|也)/,name:"遞進複句",r:"後分句在前分句基礎上增加更進一步的內容。",fo:"呈現前後兩項內容的累加與遞進，不是二選一。",strategy:"以兩層遞進或逐步增加的構圖呈現，後項須比前項更進一步。"},
+  {re:/即使.*(也|還是)/,name:"讓步複句",r:"前分句提出假設或不利情況，後分句呈現仍然成立的結果。",fo:"同時呈現讓步情況與不受其影響的結果。",strategy:"以假設情境和仍然成立的結果對照；不可把假設畫成已發生事件。"},
+  {re:/雖然.*(但是|可是|卻)/,name:"轉折／讓步複句",r:"前分句提出情況，後分句呈現與一般預期不同的結果。",fo:"突出前後分句的反差。",strategy:"以雙區對照呈現前提與實際結果，避免把兩者畫成因果。"},
+  {re:/與其.*不如/,name:"取捨複句",r:"說話者比較兩種選擇，並表達較傾向後者。",fo:"呈現兩個選項及說話者偏好的選擇。",strategy:"並列呈現兩個選項，清楚突出較推薦的一項；不可畫成兩者都採用。"},
+  {re:/既.*又/,name:"並列複句",r:"兩個特點或情況同時成立。",fo:"讓兩項特點同時可見，呈現並存而非先後。",strategy:"以同一人物或事物同時呈現兩項特點，不要拆成先後事件。"},
+  {re:/(愈|越).*(愈|越)/,name:"漸進／比例關係",r:"一方程度變化時，另一方也隨之變化。",fo:"呈現兩個程度之間同步增減的趨勢。",strategy:"以同方向變化的雙軸、刻度或連續畫面呈現趨勢，不虛構數值。"},
+  {re:/一.*就/,name:"先後／條件關係",r:"前一事件或條件出現後，後一事件隨即發生。",fo:"呈現前後事件的緊密先後關係。",strategy:"以連續兩格或短時間線呈現前項發生後，後項立即出現；不要擅自添加因果解釋。"}
+];
+function hasPairedGrammar(t){return PAIRED_PATTERNS.some(p=>p.re.test(t));}
+function canonicalGrammar(g){
+ const t=norm(g), forms=[["因為所以","因為……所以……"],["只要就","只要……就……"],["除非否則","除非……否則……"],["除非才","除非……才……"],["不但而且","不但……而且……"],["不但還","不但……還……"],["即使也","即使……也……"],["雖然但是","雖然……但是……"],["雖然可是","雖然……可是……"],["與其不如","與其……不如……"],["既又","既……又……"],["愈愈","愈……愈……"],["越越","越……越……"],["一就","一……就……"]];
+ const found=forms.find(([a])=>t===a);return found?found[1]:g;
+}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function safeText(t){return String(t).replace(/[<>]/g,"");}
+function classifyUnknown(g,e){
+ const t=norm(g), x=norm(e);
+ const paired=PAIRED_PATTERNS.map(p=>p.re);
+ const timeMarks=["正在","正要","剛","剛才","已經","曾經","從來","一直","終於","立刻","馬上","一開始","逐漸","慢慢"];
+ const motionMarks=["開始","起來","下去","下來","出來","進去","回來","過去","完成","完","好","到"];
+ const spatialMarks=["旁邊","附近","中間","對面","之間","以外","以內","以後","以前","上面","下面","裡面","外面"];
+ const pragmaticMarks=["不如","何必","幹嘛","難道","恐怕","看來","據說","聽說","最好","應該","必須","可以"];
+ const degreeMarks=["比較","更","最","越來越","不太","稍微","差不多","幾乎","完全","一點也不"];
+ let f="contrast", c="語意關係／複句", r="未收錄項目，依語法形式與例句線索推估；仍需教師核對。", fo="把例句中的兩個語意部分及其關係清楚呈現。", strategy="以分區、箭頭或流程呈現前後部分的關係；不可添加例句未提供的因果或時間資訊。", confidence="低", basis="系統未找到完全相符的資料庫條目，採用保守的關係圖呈現。";
+ if(paired.some(re=>re.test(t))){const pair=PAIRED_PATTERNS.find(p=>p.re.test(t));f="contrast";c=pair.name;r=pair.r;fo=pair.fo;strategy=pair.strategy;confidence="中";basis="依語法點中的成對關聯標記辨識。";}
+ else if(timeMarks.some(w=>t.includes(w))||/過（|過\)|了（|著（/.test(g)) {f="video";c="時間／體貌／事件進程";r="例句可能涉及事件時間、持續、完成或先後變化。";fo="讓學習者看見事件在時間中的位置或狀態變化。";strategy="以連續時間段呈現事件開始、進行、完成或延續；只呈現例句支持的階段，不擅自補出完整故事。";confidence="中";basis="偵測到時間或體貌標記。";}
+ else if(motionMarks.some(w=>t.includes(w))||/[動詞]?(完|好|到|見|懂|清楚)$/.test(g)){f="video";c="動作／結果變化";r="語法形式可能突出動作過程與結果狀態的轉變。";fo="同時看見動作前、動作過程及結果，尤其要突出結果是否達成。";strategy="以連續鏡頭呈現動作及其結果；結果必須符合例句，不能只畫動作而忽略結果。";confidence="中";basis="偵測到動作或結果補語線索。";}
+ else if(spatialMarks.some(w=>t.includes(w))){f="image";c="空間／位置關係";r="例句可能表達物件、人物或事件的空間位置。";fo="讓參照物與目標物同時出現，位置關係清楚且無歧義。";strategy="採簡潔平面位置示意圖，視角一致；不虛構距離數值或未提及的地標。";confidence="中";basis="偵測到位置或空間關係詞。";}
+ else if(degreeMarks.some(w=>t.includes(w))){f="contrast";c="程度／比較關係";r="例句可能涉及程度高低、比較或範圍差異。";fo="用可比較的兩個狀態或程度刻度呈現差異。";strategy="採同一尺度比較，保留程度差異；不可把部分否定畫成完全沒有。";confidence="中";basis="偵測到程度或比較線索。";}
+ else if(pragmaticMarks.some(w=>t.includes(w))){f="weak";c="語用／說話者態度";r="此類功能常依說話者意圖、語氣及互動脈絡理解，單靠靜態圖像容易失真。";fo="優先呈現說話者、聽話者、交際目的及對話反應。";strategy="改用角色扮演、情境選擇或對話辨識活動，讓學生從語境判斷語氣與交際功能。";confidence="中";basis="偵測到較依賴語境與說話者態度的語用標記。";}
+ return {k:"",c,f,r,fo,strategy,confidence,basis,unknown:true};
+}
+function buildPrompt(medium,g,e,lesson,scene,k){
+ const details=[lesson?`教材／單元：${lesson}`:"",`目標語法：${canonicalGrammar(g)}`,`例句：${e}`,scene?`情境補充：${scene}`:""].filter(Boolean).join("\n");
+ const accuracy="請忠實呈現例句中的語意與人物／事件關係，不改寫句意、不添加例句未提供的情節。畫面不需生成中文句子、字幕或浮水印。";
+ if(medium==="image")return `請製作一張華語第二語言教學用示意圖。\n${details}\n呈現重點：${k.fo}\n構圖：${k.strategy}\n${accuracy}畫面主體清楚、背景簡潔、資訊一眼可辨。`;
+ if(medium==="video")return `請製作一段約 8–12 秒的華語語法教學短影片。\n${details}\n呈現重點：${k.fo}\n動態安排：${k.strategy}\n${accuracy}動作連續自然，人物與道具前後一致，避免跳接造成時間或因果混亂。`;
+ if(medium==="contrast")return `請製作一張華語語法教學對照圖／流程圖。\n${details}\n呈現重點：${k.fo}\n資訊安排：${k.strategy}\n${accuracy}以清楚分區、箭頭或時間線呈現關係，避免多餘裝飾與自行生成文字標籤。`;
+ return `請設計一個 3–5 分鐘的華語課堂口語／互動活動，不要製作圖片或影片。\n${details}\n教學重點：${k.fo}\n活動方式：${k.strategy}\n請提供簡短的活動步驟、教師提問、學生可能回答及回饋方式；讓學生從語境辨認語意或說話者意圖，不要只背誦定義。`;
+}
+function analyze(){
+ const g=$("grammar").value.trim(),e=$("example").value.trim(),lesson=$("lesson").value.trim(),scene=$("scene").value.trim();
+ const out=$("output");
+ if(!g||!e){out.innerHTML='<p class="hint">請先填寫「語法點」與「例句」，兩者都是必要資料。</p>';$("status").textContent="請先填寫「語法點」與「例句」。";return;}
+ if(g.length>60||e.length>300){out.innerHTML='<p class="hint">語法點請控制在 60 字內，例句請控制在 300 字內，避免輸入整段教學說明。</p>';return;}
+ const knownItem=matchKB(g);
+ // 一般名詞／才藝等非結構性詞彙不應被當作語法點處理；保留單音節功能詞供未收錄分析。
+ const normalizedGrammar=norm(g);
+ const hasGrammarShape=/[＋+／\/]|(句|結構|補語|複句|句型|副詞|助詞|介詞|連詞|體貌|語氣)/.test(g)||hasPairedGrammar(normalizedGrammar)||["難道","何必","不如","恐怕","看來","據說","聽說","最好","應該","必須"].some(w=>normalizedGrammar.includes(w));
+ const functionWords=new Set(["才","就","再","又","也","都","把","被","讓","給","比","跟","和","在","有","沒","不","別","而","則","即","若","雖","逐漸","突然","終於","仍然","一直","經常","通常","偶爾","甚至","只","更","最","比較","稍微","差不多","幾乎","完全","正在","正要","剛","剛才","已經","曾經","從來","慢慢","立刻","馬上","最好","應該","必須","可以","看來","恐怕","難道","不如"]);
+ if(!knownItem&&!hasGrammarShape&&g.length>1&&!functionWords.has(g)){
+   out.innerHTML=`<div class="result"><div class="verdict v-bad">暫停生成：輸入可能是一般詞彙，而非語法點</div><p>「${esc(g)}」未符合已知語法結構，系統不會只因它出現在例句中就將它當成語法點。</p><p><strong>請檢查：</strong>是否應輸入完整語法形式、語法名稱，或包含該語法點的句型？例如「才藝」是詞彙，不是「才」的副詞用法。</p></div>`;
+   $("status").textContent="請修正語法點後再產生。";return;
+ }
+ const k=knownItem||classifyUnknown(g,e);
+ const medium=k.f;
+ const prompt=buildPrompt(medium,g,e,lesson,scene,k);
+ const note=knownItem?`已找到內建項目：${k.k}（${k.c}）。系統依資料庫規則選擇呈現方式。`:`未收錄；系統依輸入結構與例句線索推估呈現方式，語法分析尚未獲資料庫驗證。`;
+ const confidence=knownItem?"較高（資料庫規則）":k.confidence;
+ const warnings=[];
+ if(!knownItem)warnings.push("此為自動推估，請核對語法點、例句及呈現策略是否一致。");
+ if(hasPairedGrammar(normalizedGrammar)&&!hasPairedGrammar(norm(e)))warnings.push("例句中未明顯出現語法點的成對標記，請確認例句是否能代表所輸入的句型。");
+ const label=LABEL[medium];
+ out.innerHTML=`<div class="result"><div class="verdict ${medium==="weak"?"v-bad":"v-ok"}">自動建議形式：${label}</div><p><strong>判斷可信度：</strong>${confidence}</p><p><strong>判斷依據：</strong>${esc(k.basis||k.r)}</p><p><strong>資料庫狀態：</strong>${esc(note)}</p><p><strong>判斷理由：</strong>${esc(k.r)}</p><p><strong>教學呈現重點：</strong>${esc(k.fo)}</p>${warnings.length?`<div class="hint">${warnings.map(esc).join("<br>")}</div>`:""}<div class="prompt-block"><h3>${label}提示詞</h3><pre id="generatedPrompt">${esc(prompt)}</pre><button class="small" onclick="cp('generatedPrompt')">複製此提示詞</button></div></div>`;
+ $("status").textContent="已產生提示詞，請檢查內容後複製。";
+}
+async function writeClipboard(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw new Error("copy failed");}$("status").textContent="已複製。";}catch(err){$("status").textContent="複製失敗，請選取提示詞後手動複製。";}}
+function cp(id){const el=$(id);if(el)writeClipboard(el.innerText);}
+function copyAll(){const t=$("output").innerText.trim();if(!t||$("output").querySelector(".empty")){ $("status").textContent="請先產生提示詞。";return;}writeClipboard(t);}
+function downloadTxt(){const t=$("output").innerText.trim();if(!t||$("output").querySelector(".empty")){ $("status").textContent="請先產生提示詞。";return;}const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="華語語法視覺化教學提示詞.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="TXT 已下載。";}
+function clearAll(){["lesson","grammar","example","scene"].forEach(id=>$(id).value="");$("output").innerHTML='<span class="empty">填寫教學資料後，按「產生提示詞」。</span>';$("status").textContent="";}
+</script>
+</body>
+</html>

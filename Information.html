@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語資訊落差工作單提示詞生成器</title>
+<style>
+
+/* ============================================================
+   華語教學輔助工具 · 共用視覺樣式
+   紙感底色／深綠主色／宋體標題／圓角卡片
+   ============================================================ */
+:root{
+  --paper:#f7f2e7;
+  --card:#fffdf7;
+  --ink:#2a2720;
+  --ink-soft:#4b463c;
+  --muted:#7c7566;
+  --line:#e6dcc6;
+  --line-strong:#dbcfb6;
+  --accent:#2f6b5e;
+  --accent-dark:#245448;
+  --accent-soft:#e7f0ec;
+  --warm:#fdf6e8;
+  --warm-line:#ecdfc2;
+  --ok:#1f8a5b;
+  --bad:#b3453f;
+  --radius:18px;
+  --shadow:0 6px 22px rgba(80,66,38,.07);
+  --serif:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU","Microsoft JhengHei",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 版面 ---------- */
+.container,.wrap,main{
+  display:block;
+  max-width:920px;
+  margin:0 auto;
+  padding:40px 20px 64px;
+}
+main{min-width:0}
+.hidden{display:none !important}
+
+/* ---------- 頁首 ---------- */
+header,.hero{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-left:6px solid var(--accent);
+  border-radius:var(--radius);
+  padding:26px 28px 24px;
+  margin:0 0 22px;
+  box-shadow:var(--shadow);
+  color:var(--ink);
+}
+body > header{max-width:880px;margin:28px auto 22px}
+body > header + main{padding-top:10px}
+.header-inner{max-width:none;width:auto}
+
+.kicker,.eyebrow{
+  display:block;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.24em;
+  color:var(--accent);
+  text-transform:uppercase;
+  margin:0 0 9px;
+  background:none;
+  border:0;
+  padding:0;
+  border-radius:0;
+}
+h1{
+  font-family:var(--serif);
+  font-size:28px;
+  line-height:1.34;
+  font-weight:800;
+  letter-spacing:.01em;
+  margin:0 0 10px;
+  color:var(--ink);
+}
+.sub,.subtitle,.intro,header p,.hero .sub,header p.sub{
+  margin:0;
+  max-width:720px;
+  color:var(--muted);
+  font-size:14.5px;
+  line-height:1.85;
+}
+header .hint{margin-top:10px}
+
+/* ---------- 卡片 ---------- */
+.card,.panel,.steps{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:24px 26px;
+  margin:0 0 18px;
+  box-shadow:var(--shadow);
+}
+.panel{overflow:visible}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:0;
+  margin:0 0 18px;
+  border-bottom:0;
+  background:none;
+}
+.panel-body{padding:0}
+.panel-head h2{margin:0}
+.output-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:0 0 12px;
+}
+.output-head .section-title{margin:0}
+
+/* ---------- 標題 ---------- */
+h2,h3{color:var(--ink)}
+.card h2,.panel h2,.steps h2,.output-head h2{
+  font-family:var(--serif);
+  font-size:17.5px;
+  font-weight:700;
+  line-height:1.4;
+  letter-spacing:.01em;
+  margin:0 0 16px;
+  padding:0 0 0 12px;
+  border:0;
+  border-left:4px solid var(--accent);
+  color:var(--ink);
+}
+h2.section-title{
+  font-family:var(--serif);
+  font-size:17.5px;
+  font-weight:700;
+  margin:0 0 16px;
+  padding:0 0 0 12px;
+  border-left:4px solid var(--accent);
+  color:var(--ink);
+}
+.section-title{
+  font-size:13.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  color:var(--accent);
+  margin:24px 0 12px;
+  padding:0 0 0 10px;
+  border-left:3px solid var(--accent);
+  border-bottom:0;
+}
+.section-title:first-child{margin-top:0}
+.smalltitle{
+  font-family:var(--serif);
+  font-size:15px;
+  font-weight:700;
+  color:var(--ink);
+  margin:22px 0 8px;
+}
+
+/* ---------- 表單 ---------- */
+label,.field-label{
+  display:block;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--ink-soft);
+  margin:0 0 7px;
+  padding:0;
+  letter-spacing:.01em;
+}
+.card > label,.panel > label,.panel-body > label,.panel-body > .field > label:first-child{margin-top:0}
+.card > label + input,.card > label + textarea,.card > label + select,
+.card > input + label,.card > textarea + label,.card > select + label,
+.card > textarea + label,.card > .hint + label{margin-top:18px}
+.field{margin:0 0 16px}
+input,textarea,select{
+  width:100%;
+  font-family:inherit;
+  font-size:14.5px;
+  line-height:1.65;
+  color:var(--ink);
+  background:#fffef9;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  padding:11px 13px;
+  transition:border-color .15s,box-shadow .15s;
+}
+textarea{min-height:92px;resize:vertical}
+textarea.tall{min-height:150px}
+input:focus,textarea:focus,select:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(47,107,94,.13);
+}
+input::placeholder,textarea::placeholder{color:#b0a795}
+.hint{
+  font-size:12.5px;
+  line-height:1.75;
+  color:var(--muted);
+  margin-top:6px;
+}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{
+  display:block;
+  font-size:13.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  color:var(--accent);
+  margin:22px 0 10px;
+  padding:0 0 0 10px;
+  border-left:3px solid var(--accent);
+}
+select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#8c8471 50%),linear-gradient(135deg,#8c8471 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  padding-right:38px;
+}
+
+/* ---------- 欄位排列 ---------- */
+.row,.grid,.grid2,.two-col{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px 18px;
+}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+.layout{display:grid;grid-template-columns:1fr;gap:0}
+
+/* ---------- 勾選／單選 ---------- */
+.checks{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px 18px;
+  margin:0;
+}
+.checks label,.checks span{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  font-size:13.5px;
+  font-weight:500;
+  line-height:1.65;
+  color:var(--ink-soft);
+  margin:0;
+}
+.checks input[type=checkbox]{
+  width:auto;
+  flex:0 0 auto;
+  margin:4px 0 0;
+  accent-color:var(--accent);
+}
+.radios{display:grid;gap:9px;margin:0}
+.radios span{display:flex;align-items:flex-start;gap:8px}
+.radios label{
+  font-size:13.5px;
+  font-weight:500;
+  line-height:1.65;
+  color:var(--ink-soft);
+  margin:0;
+}
+.radios input[type=radio]{
+  width:auto;
+  flex:0 0 auto;
+  margin:5px 0 0;
+  accent-color:var(--accent);
+}
+
+/* ---------- 按鈕 ---------- */
+button{
+  font-family:inherit;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.2;
+  border:1px solid transparent;
+  border-radius:10px;
+  padding:12px 20px;
+  margin:14px 0 0;
+  background:var(--accent);
+  color:#fff;
+  cursor:pointer;
+  transition:background .15s,color .15s,transform .1s;
+}
+button:hover{filter:none;background:var(--accent-dark);color:#fff}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary,.success,.copy{background:var(--accent);color:#fff}
+.primary:hover,.success:hover,.copy:hover{background:var(--accent-dark);color:#fff}
+.secondary{background:var(--accent-soft);color:var(--accent-dark);border-color:#d3e3dd}
+.secondary:hover{background:#dae9e3;color:var(--accent-dark)}
+.ghost{background:#efe8d8;color:#5d5445;border-color:#e3d9c5}
+.ghost:hover{background:#e7dfcb;color:#5d5445}
+button.small{
+  padding:8px 14px;
+  font-size:12.5px;
+  border-radius:9px;
+  margin:8px 8px 0 0;
+  background:var(--accent-soft);
+  color:var(--accent-dark);
+  border-color:#d3e3dd;
+}
+button.small:hover{background:#dae9e3;color:var(--accent-dark)}
+.actions,.btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin:20px 0 0;
+}
+.actions button,.btn-row button,.panel-head button,.output-head button{margin:0}
+
+/* ---------- 提示詞輸出區 ---------- */
+pre,#output,#promptOut,#promptOutput,.outputbox,.output{
+  background:#fbf7ec;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px 18px;
+  color:#3e3a31;
+  font-family:inherit;
+  font-size:13.5px;
+  line-height:1.9;
+  white-space:pre-wrap;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+}
+#output,#promptOut,#promptOutput,.outputbox,.output{
+  min-height:300px;
+  max-height:none;
+  overflow:auto;
+}
+pre{margin:6px 0;font-size:13px;line-height:1.8}
+.output-wrap{position:static}
+
+/* ---------- 判斷結果 ---------- */
+.result{
+  background:var(--accent-soft);
+  border:1px solid #cfe0da;
+  border-left:4px solid var(--accent);
+  border-radius:12px;
+  padding:16px 18px;
+  margin-top:16px;
+}
+.verdict{font-family:var(--serif);font-size:17px;font-weight:800;margin-bottom:6px}
+.v-ok{color:var(--ok)}
+.v-bad{color:var(--bad)}
+.result p{margin:8px 0;font-size:14px;line-height:1.8}
+.result strong{color:var(--accent-dark)}
+.prompt-block{margin-top:14px}
+.prompt-block h3{
+  font-size:14px;
+  font-weight:800;
+  color:var(--accent-dark);
+  margin:16px 0 6px;
+}
+
+/* ---------- 說明區 ---------- */
+.note,.notice{
+  background:var(--warm);
+  border:1px solid var(--warm-line);
+  border-radius:12px;
+  padding:12px 15px;
+  margin:16px 0 0;
+  font-size:12.8px;
+  line-height:1.8;
+  color:#6b5f49;
+}
+.note strong,.notice strong{color:#544936}
+.pill{
+  display:inline-block;
+  background:var(--accent-soft);
+  color:var(--accent-dark);
+  border-radius:999px;
+  padding:4px 11px;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.06em;
+}
+.status{
+  display:inline-block;
+  margin:0;
+  color:var(--accent);
+  font-size:12.5px;
+  font-weight:600;
+}
+.panel-head .status,.output-head .status{margin-left:auto}
+.empty{color:#a89f8d}
+
+/* ---------- 選項卡片（易混漢字） ---------- */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode-option{position:relative}
+.mode-option input{position:absolute;opacity:0;pointer-events:none;width:auto}
+.mode-card{
+  display:block;
+  height:100%;
+  background:#fffef9;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:14px 16px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.mode-card strong{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.mode-card span{display:block;color:var(--muted);font-size:12.5px;line-height:1.65}
+.mode-option input:checked + .mode-card{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  box-shadow:0 0 0 3px rgba(47,107,94,.09);
+}
+.mode-icon{
+  width:28px;height:28px;
+  display:grid;place-items:center;
+  border-radius:8px;
+  background:var(--accent);
+  color:#fff;
+  font-family:var(--serif);
+  font-size:14px;
+  margin-bottom:9px;
+}
+
+/* ---------- 清單 ---------- */
+ul,ol{padding-left:22px;margin:0}
+ul{font-size:14px;color:var(--ink-soft);line-height:1.85}
+li{margin:6px 0}
+.steps ol{margin:0;padding-left:22px;font-size:14px;color:var(--ink-soft);line-height:1.9}
+
+
+/* ---------- 版面節奏統一 ---------- */
+.row,.row3,.grid2,.two-col{margin:0 0 16px}
+.row>.field,.row3>.field,.grid2>.field,.two-col>.field{margin:0}
+.actions + .status{display:block;margin-top:12px}
+.card > button:first-of-type{margin-top:0}
+
+/* ---------- 頁尾 ---------- */
+footer{
+  max-width:920px;
+  margin:26px auto 0;
+  padding:16px 0 0;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+  text-align:left;
+}
+main footer{max-width:none;margin:24px 0 0}
+.panel footer,section footer{max-width:none;margin:18px 0 0;padding:14px 0 0}
+
+/* ---------- 回應式 ---------- */
+@media(max-width:760px){
+  .container,.wrap,main,body > header{padding-left:16px;padding-right:16px}
+  body > header{margin:16px auto 18px}
+  .container,.wrap,main{padding-top:26px;padding-bottom:44px}
+  body > header + main{padding-top:6px}
+  header,.hero{padding:22px 18px 20px;border-left-width:5px}
+  h1{font-size:22px}
+  .row,.row3,.grid,.grid2,.two-col,.mode-grid,.checks{grid-template-columns:1fr}
+  .card,.panel,.steps{padding:18px 16px}
+  .actions,.btn-row{gap:8px}
+  .actions button,.btn-row button{flex:1 1 auto}
+}
+
+/* ---------- 列印 ---------- */
+@media print{
+  body{background:#fff}
+  header,.hero,.card,.panel,.steps{box-shadow:none;break-inside:avoid}
+  .actions,.btn-row,button{display:none}
+}
+/* ---------- 卡片內子分區 ---------- */
+.fieldgroup{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
+.fieldgroup h3{
+  font-family:var(--serif);
+  font-size:15.5px;
+  font-weight:700;
+  letter-spacing:.01em;
+  margin:0 0 12px;
+  color:var(--ink);
+}
+  
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">華語教學輔助工具</div>
+    <h1>華語資訊落差工作單提示詞生成器</h1>
+    <p class="sub">輸入教材資料與教學重點，產生 A／B 雙人資訊落差工作單提示詞；複製後貼入 AI 工具使用。本工具只產生提示詞，不會自行呼叫 AI 或製作工作單。</p>
+  </header>
+
+  <section class="card">
+    <h2>教學資料</h2>
+    <div class="grid2">
+      <div class="field"><label for="lesson">教材背景／課文名稱（選填）</label><input id="lesson" placeholder="例如：第一冊第十三課〈生日快樂〉"></div>
+      <div class="field"><label for="level">教學對象（TBCL）</label><select id="level"><option value="TBCL 1（基礎級）">TBCL 1（基礎級）</option><option value="TBCL 2（基礎級）">TBCL 2（基礎級）</option><option value="TBCL 3（基礎級）" selected>TBCL 3（基礎級）</option><option value="TBCL 4（進階級）">TBCL 4（進階級）</option></select><div class="hint">本工具適用範圍為 TBCL 1–4（基礎級 1–3、進階級 4），不提供精熟級；此為工具適用範圍，不代表完整課程分級。</div></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="topic">活動主題（選填）</label><input id="topic" placeholder="例如：生日安排與習俗"></div>
+      <div class="field"><label for="duration">建議活動時間（選填）</label><input id="duration" placeholder="例如：15–20 分鐘"></div>
+    </div>
+
+    <div class="field"><label for="textbook">教材背景／課文全文（選填）</label><textarea id="textbook" class="tall" placeholder="可貼上完整課文或相關段落。若未提供，AI 不得假設存在未提供的課文內容。"></textarea><div class="hint">課文全文、本課生詞、本課語法點至少填寫一項，才能形成教材依據。</div></div>
+    <div class="field"><label for="vocab">本課生詞（選填）</label><textarea id="vocab" placeholder="請輸入本課生詞，以頓號或換行分隔，例如：禮物、預訂、蛋糕。"></textarea></div>
+    <div class="field"><label for="grammar">本課語法點（選填）</label><textarea id="grammar" placeholder="例如：除了……以外、已經、還沒。若本次不練習特定語法，可留空。"></textarea></div>
+
+    <div class="field"><label for="rows">每份工作單的資訊列數（選填）</label><select id="rows"><option>4–5 列</option><option selected>6–8 列</option><option>9–10 列</option><option>依教材內容決定</option></select><div class="hint">此為預期範圍，不是硬性配額。若教材資訊不足、程度負荷過高或無法形成真實資訊落差，應減少列數。</div></div>
+    <div class="field"><label for="focus">本次活動核心教學重點（選填，建議填寫）</label><textarea id="focus" placeholder="例如：練習用「什麼時候／在哪裡」詢問活動安排；練習「已經／還沒」報告進度。"></textarea><div class="hint">請寫本次最希望學生實際使用的 1–2 個語言目標，不必涵蓋整課所有內容。</div></div>
+    <div class="field"><label for="extra">補充限制（選填）</label><textarea id="extra" placeholder="例如：只使用已教過的詞語；避免文化背景知識；學生程度較弱，請提供句型框架。"></textarea></div>
+
+    <div class="actions">
+      <button class="primary" type="button" id="generate">產生提示詞</button>
+      <button class="secondary" type="button" id="reset">清除</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>提示詞</h2>
+    <div id="output" class="outputbox" role="region" aria-label="提示詞" aria-live="polite"><span class="empty">填寫教學資料後，按「產生提示詞」。</span></div>
+    <div class="actions">
+      <button class="primary" type="button" id="copy" disabled>複製提示詞</button>
+      <button class="secondary" type="button" id="download" disabled>下載 TXT</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="steps">
+    <h2>使用步驟</h2>
+    <ol>
+      <li>填寫「教學資料」各欄位；標示（選填）者可留空，但課文全文、生詞、語法點至少填寫一項。</li>
+      <li>按「產生提示詞」，檢查輸出內容與 A／B 資訊是否互補；需要時調整教學資料後重新產生。</li>
+      <li>複製提示詞，貼入 AI 工具使用；答案與語言難度仍須由教師核對。</li>
+    </ol>
+  </section>
+
+<footer>華語教學輔助工具｜單頁 HTML，可離線使用</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let currentPrompt = "";
+function clearPrompt(message=''){
+  currentPrompt = '';
+  $('output').innerHTML='<span class="empty">提示詞尚未產生，或輸入資料已變更。請重新產生。</span>';
+  $('copy').disabled = true;
+  $('download').disabled = true;
+  $('status').textContent = message;
+}
+function invalidatePrompt(){
+  if(currentPrompt){
+    clearPrompt('輸入資料已變更，舊提示詞已失效。請重新產生後再複製或下載。');
+  }
+}
+// 任何教學資料欄位變動，都使先前產生的提示詞失效。
+document.querySelectorAll('input, textarea, select').forEach(el=>{
+  el.addEventListener('input', invalidatePrompt);
+  el.addEventListener('change', invalidatePrompt);
+});
+const levelGuidance = {
+  "TBCL 1（基礎級）": "以最基本、具體且熟悉的生活情境為主。使用極短、直接的句子與高頻詞；提供明確詞語或句型提示，資訊項目少且具體。避免多步驟推理。",
+  "TBCL 2（基礎級）": "以熟悉的日常生活情境為主。使用簡短常用句及已學詞語；提問句型清楚、重複性適度，表格資訊具體，必要時提供句型框架。",
+  "TBCL 3（基礎級）": "以熟悉的生活與學習情境為主。可使用簡單連接、時間順序及常見句型，要求學生用完整但不過長的句子詢問、說明與記錄；避免過度抽象或多層推論。",
+  "TBCL 4（進階級）": "以較完整的日常、學習或社交情境為主。可增加資訊比較、原因或條件等簡單表達，但須以輸入教材和已教語言為依據；允許較長句子，仍避免不必要的專業詞彙與複雜推論。"
+};
+function buildPrompt(){
+  // 先撤銷舊結果，避免驗證失敗或取消時留下可用的過期提示詞。
+  if(currentPrompt) clearPrompt('正在依最新輸入資料重新產生提示詞⋯');
+  const lesson=$('lesson').value.trim(), topic=$('topic').value.trim();
+  const textbook=$('textbook').value.trim(), vocab=$('vocab').value.trim(), grammar=$('grammar').value.trim();
+  const focus=$('focus').value.trim(), extra=$('extra').value.trim();
+  const level=$('level').value;
+  if(!textbook && !vocab && !grammar){
+    clearPrompt('請至少提供一項教材材料。');
+    alert('請至少填寫一項：課文全文、生詞或語法。');
+    return;
+  }
+  if(!focus){
+    const ok=confirm('尚未填寫「本次活動核心教學重點」。仍要依教材內容自動判斷嗎？');
+    if(!ok){ clearPrompt('已取消生成。請補充核心教學重點後再試。'); return; }
+  }
+  const rules=[
+    '先建立教師答案母表，再拆分 A、B 資訊。每個待填答案都須唯一，且只出現在對方的已知資訊中；不可由本卷、課文原文、常識或猜測直接取得。',
+    'A、B 都要同時有已知與未知資訊，並實際提問、回答、記錄；交換項目與負擔盡量均衡。若教材無法支持真實的雙向資訊落差，減少列數或說明限制，不可硬湊。',
+    'A、B 各一張相同格式的矩陣表，資訊項目及順序一致、內容互補。欄位統一為「資訊項目｜我已知的資訊｜我要向同伴詢問並記錄的資訊」；A 向 B 詢問，B 向 A 詢問。未知欄留空，可附不含答案的句型提示；標題、提示、例句均不得洩漏答案。',
+    '核心教學重點為必須實際使用的語言目標；生詞、語法只在自然且有助溝通時融入。問句須索取真正未知的資訊，不可用確認問句猜答案；除非指定詞彙辨識，不把目標生詞直接當填空答案。',
+    '只把課文當作已提供的事實來源。若需補充情境資料，須在 A、B 卷及教師母表標示「教學情境設定，非課文原文」；若只有生詞或語法，先判斷是否足以形成有意義的資訊交換。',
+    '依 TBCL 指引控制詞彙、句長、句法、資訊量及推論負荷，優先使用已教語言；材料超出程度時簡化或指出限制。資訊列數是建議範圍，教學合理性優先，不得為湊數編造。',
+    '輸出前逐列核對答案唯一性、來源、雙向互補、答案是否洩漏、問句有效性及程度適切性；教師母表、答案與學生卷須一致。未通過者先修正，仍無法成立須明確說明。'
+  ];
+  const prompt=`請以繁體中文設計一份適合兩位學生互動的「A／B 資訊落差矩陣工作單」，並依下列資料與規則執行。\n\n【教學設定】\n課程／課文：${lesson || '未指定'}\n程度：${level}\n程度指引：${levelGuidance[level]}\n主題：${topic || '依教材設定'}\n建議列數：${$('rows').value}（可依教材與程度減少）\n活動時間：${$('duration').value.trim() || '依課堂需要'}\n核心語言目標：${focus || '請依教材選出 1–2 項適合實際練習的目標'}\n\n【教材】\n課文：${textbook || '未提供'}\n生詞：${vocab || '未提供'}\n語法：${grammar || '未提供'}\n\n【設計規則】\n${rules.map((r,i)=>(i+1)+'. '+r).join('\n')}\n\n【輸出內容】\n一、活動概覽：名稱、程度、目標、時間；說明核心語言目標如何用於資訊交換。\n二、共通說明：以符合程度的簡短語言說明配對方式、不可看對方工作單、提問、記錄及核對方式。\n三、A 卷：一張矩陣表，欄位為「資訊項目｜我已知的資訊｜我要向同伴詢問並記錄的資訊」；A 向 B 詢問。
+四、B 卷：使用相同欄位及資訊項目順序，B 向 A 詢問。兩卷內容互補；未知欄留空並附簡短句型提示，不得洩漏答案；相同資訊項目的答案類型須一致。\n五、教師專用答案與檢核（與學生版清楚分開）：提供完整答案母表、A／B 標準答案、每列答案來源及資訊掌握者；檢查答案唯一、互補、無洩漏、問句有效、雙向負擔均衡及 TBCL 難度。未通過項目須列出原因與修正，不可只宣稱通過。\n\n以口頭互動為主、書面記錄為輔；完整句作答只在符合程度且有教學價值時要求。只輸出可執行的工作單，不要添加不必要的問答。\n${extra ? '\n【教師補充要求】\n'+extra+'\n' : ''}請直接產出完整工作單與教師檢核。`;
+  currentPrompt=prompt;
+  $('output').textContent=prompt;
+  $('copy').disabled = false;
+  $('download').disabled = false;
+  $('status').textContent='已產生提示詞，請檢查內容後複製。';
+}
+$('generate').addEventListener('click',buildPrompt);
+$('copy').addEventListener('click',async()=>{
+  if(!currentPrompt){alert('請先產生提示詞。');return;}
+  try{await navigator.clipboard.writeText(currentPrompt);$('status').textContent='已複製提示詞。';}
+  catch(e){const t=document.createElement('textarea');t.value=currentPrompt;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();$('status').textContent=ok?'已複製提示詞。':'瀏覽器未允許複製，請手動選取提示詞。';}
+});
+$('download').addEventListener('click',()=>{
+  if(!currentPrompt){alert('請先產生提示詞。');return;}
+  const blob=new Blob([currentPrompt],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='資訊落差工作單生成提示詞.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('reset').addEventListener('click',()=>{
+  if(!confirm('確定要清空所有輸入內容？'))return;
+  ['lesson','topic','duration','textbook','vocab','grammar','focus','extra'].forEach(id=>$(id).value='');
+  $('level').value='TBCL 3（基礎級）';$('rows').value='6–8 列';
+  clearPrompt('已清除所有輸入與提示詞。');$('output').innerHTML='<span class="empty">填寫教學資料後，按「產生提示詞」。</span>'; 
+});
+</script>
+</body>
+</html>
