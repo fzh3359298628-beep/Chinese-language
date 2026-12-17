@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>華語語法點視覺化教學素材提示詞生成器</title>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<title>華語教學視覺化素材提示詞生成器</title>
+<!-- 使用系統字型，避免離線開啟時依賴外部字型服務 -->
 <style>
-
 /* ============================================================
    華語教學輔助工具 · 共用視覺樣式
    紙感底色／深綠主色／宋體標題／圓角卡片
@@ -360,7 +359,11 @@ pre{margin:6px 0;font-size:13px;line-height:1.8}
 .verdict{font-family:var(--serif);font-size:17px;font-weight:800;margin-bottom:6px}
 .v-ok{color:var(--ok)}
 .v-bad{color:var(--bad)}
+.v-support{color:#9a6a16}
 .result p{margin:8px 0;font-size:14px;line-height:1.8}
+.result .verdict{padding:10px 13px;border-radius:10px;background:var(--accent-soft);margin-bottom:12px}
+.result .v-bad{background:#f9e9e7}
+.result .v-support{background:#fbf2df}
 .result strong{color:var(--accent-dark)}
 .prompt-block{margin-top:14px}
 .prompt-block h3{
@@ -491,60 +494,99 @@ main footer{max-width:none;margin:24px 0 0}
   margin:0 0 12px;
   color:var(--ink);
 }
-  
-</style>
+  </style>
 </head>
 <body>
 <main>
 
-<header class="hero">
+<header>
   <div class="kicker">華語教學輔助工具</div>
-  <h1>華語語法點視覺化教學素材提示詞生成器</h1>
-  <p class="sub">輸入語法點與例句，產生可直接交給 AI 圖像／影片工具的教學素材提示詞；複製後貼入 AI 工具使用。本工具只產生提示詞，不會自行呼叫 AI 或生成圖片、影片。系統會依語法結構與例句自動判斷合適的素材形式；判斷不確定時會標示原因，供教師核對。</p>
+  <h1>華語教學視覺化素材提示詞生成器</h1>
+  <p class="sub">選擇語法點或生詞，輸入例句與詞義，產生視覺化素材提示詞；複製後貼入 AI 生圖或生影片工具使用。本工具只產生提示詞，不會自行呼叫 AI 或生成圖片、影片，所有判斷均在瀏覽器本機完成；判斷結果會區分直接呈現、輔助呈現與保守建議，必要資料完整時，即使無法精確分類，也會先產生保守版提示詞。</p>
 </header>
 
-<section class="card">
-  <h2>教學資料</h2>
-  <div class="row">
-    <div class="field">
-      <label for="lesson">教材背景／單元（選填）</label>
-      <input id="lesson" placeholder="例如：第 3 課（可留空）">
+<section class="card" aria-labelledby="inputTitle">
+  <h2 id="inputTitle">教學資料</h2>
+
+  <div class="field">
+    <span class="field-label">選擇素材類型</span>
+    <div class="mode-grid" role="radiogroup" aria-label="選擇素材類型">
+      <div class="mode-option">
+        <input type="radio" name="contentMode" id="modeGrammar" value="grammar" checked>
+        <label class="mode-card" for="modeGrammar">
+          <div class="mode-icon">文</div>
+          <strong>語法點視覺化</strong>
+          <span>呈現句型結構、語意關係與使用情境。</span>
+        </label>
+      </div>
+      <div class="mode-option">
+        <input type="radio" name="contentMode" id="modeVocab" value="vocab">
+        <label class="mode-card" for="modeVocab">
+          <div class="mode-icon">詞</div>
+          <strong>生詞視覺化</strong>
+          <span>呈現詞義、代表性特徵與實際使用情境。</span>
+        </label>
+      </div>
     </div>
+  </div>
+
+  <div id="grammarFields">
     <div class="field">
       <label for="grammar">語法點 <span style="color:var(--bad)">（必填）</span></label>
       <input id="grammar" placeholder="例如：雖然……但是……">
+      <div class="hint">請輸入語法結構、句型或語法功能；若只輸入單一虛詞，請補充本次要教的用法。</div>
+    </div>
+    <div class="field">
+      <label for="example">例句 <span style="color:var(--bad)">（必填）</span></label>
+      <textarea id="example" placeholder="例如：雖然下雨，但是他還是出門了。"></textarea>
+      <div class="hint">請提供能呈現該語法功能的完整例句，作為判斷媒材與畫面重點的依據。</div>
     </div>
   </div>
-  <div class="field">
-    <label for="example">例句 <span style="color:var(--bad)">（必填）</span></label>
-    <textarea id="example" placeholder="例如：雖然下雨，但是他還是出門了。"></textarea>
+
+  <div id="vocabFields" class="hidden">
+    <div class="field">
+      <label for="vocab">生詞 <span style="color:var(--bad)">（必填）</span></label>
+      <input id="vocab" placeholder="例如：猶豫">
+      <div class="hint">多義詞請填寫本課要教的意思；即使遇到未收錄的新詞，也會嘗試產生保守版提示詞。</div>
+    </div>
+    <div class="field">
+      <label for="meaning">詞義 <span style="color:var(--bad)">（必填）</span></label>
+      <textarea id="meaning" placeholder="例如：拿不定主意，不知道該怎麼做。"></textarea>
+      <div class="hint">請填寫本課要教的詞義，或教師希望學生掌握的解釋。</div>
+    </div>
+    <div class="field">
+      <label for="vocabExample">例句（選填）</label>
+      <textarea id="vocabExample" placeholder="例如：他考慮了很久，還是很猶豫。"></textarea>
+    </div>
   </div>
+
   <div class="field">
     <label for="scene">補充情境（選填）</label>
-    <input id="scene" placeholder="例如：戶外陰雨，人物撐傘走出門">
+    <input id="scene" placeholder="例如：人物面對兩個選項，表現出猶豫的神情">
   </div>
+
   <div class="actions">
-    <button class="primary" onclick="analyze()">產生提示詞</button>
-    <button class="secondary" onclick="clearAll()">清除</button>
+    <button class="primary" type="button" id="generate">產生提示詞</button>
+    <button class="secondary" type="button" id="clearBtn">清除</button>
   </div>
 </section>
 
-<section class="card">
-  <h2>提示詞</h2>
-  <div class="outputbox" id="output" role="region" aria-label="提示詞" aria-live="polite"><span class="empty">填寫教學資料後，按「產生提示詞」。</span></div>
+<section class="card" aria-labelledby="outputTitle">
+  <h2 id="outputTitle">提示詞</h2>
+  <div id="output" class="outputbox" role="region" aria-label="提示詞" aria-live="polite"><span class="empty">填寫教學資料後，按「產生提示詞」。</span></div>
   <div class="actions">
-    <button class="primary" onclick="copyAll()">複製提示詞</button>
-    <button class="secondary" onclick="downloadTxt()">下載 TXT</button>
+    <button class="primary" type="button" id="copyAllBtn">複製提示詞</button>
+    <button class="secondary" type="button" id="downloadBtn">下載 TXT</button>
   </div>
-  <div class="status" id="status"></div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
 </section>
 
 <section class="steps">
   <h2>使用步驟</h2>
   <ol>
-    <li>填寫「教學資料」各欄位；標示（選填）者可留空。</li>
-    <li>按「產生提示詞」，檢視系統建議的素材形式、判斷理由與教學重點；需要時調整教學資料後重新產生。</li>
-    <li>複製圖片、影片、對照圖或課堂活動提示詞，貼入相應的 AI 工具使用；成品仍須由教師檢查。</li>
+    <li>先選擇「語法點視覺化」或「生詞視覺化」，再依標示（必填）填寫相應教學資料。</li>
+    <li>按「產生提示詞」，檢查判斷結果、建議媒材與畫面重點；需要時調整教學資料後重新產生。</li>
+    <li>複製提示詞，貼入 AI 生圖或生影片工具使用；生成後仍須依教師快速檢核確認教學正確性。</li>
   </ol>
 </section>
 
@@ -553,111 +595,135 @@ main footer{max-width:none;margin:24px 0 0}
 </main>
 
 <script>
-/* 精確語法索引：只接受完整語法名稱／明確別名，不以單字片段猜測。 */
-const KB=[
- {k:"是……的",aliases:["是...的","是…的"],c:"焦點句",f:"image",r:"用於凸顯已發生事件的時間、地點、方式等資訊；須依例句確認焦點。",fo:"讓被凸顯的時間／地點／方式成為視覺焦點，其他資訊保持次要。",strategy:"單一場景加焦點框選或視覺聚焦；不自行添加例句沒有提供的事件。"},
- {k:"過（經驗）",aliases:["V過","動詞＋過","經驗過"],c:"經驗貌",f:"contrast",r:"表示曾有某種經驗，重點是過去曾經發生、現在不一定正在進行。",fo:"對照「曾經有此經驗」與「現在的狀態」，避免呈現成正在做。",strategy:"左右對照：左側以回憶／過去情境表示曾有經驗，右側呈現現在；不可暗示動作此刻仍在進行。"},
- {k:"才（時間／程度副詞）",aliases:["副詞才","才（晚／慢／少）"],c:"副詞·才",f:"video",r:"常表示事情發生得晚、慢，或數量／程度低於預期；需依例句判定具體語義。",fo:"以例句中的預期與實際結果形成可見落差。",strategy:"先建立合理預期，再呈現實際發生時間／數量；不可把「才」一律解釋成晚。"},
- {k:"雖然……但是……",aliases:["雖然...但是...","雖然…但是…","雖然……可是……"],c:"轉折／讓步複句",f:"contrast",r:"前分句提出不利條件或讓步，後分句呈現與一般預期不同的結果。",fo:"同時呈現讓步條件與實際結果，突出兩者之間的反差。",strategy:"雙格對照或一個連貫場景；結果必須符合例句，不可把讓步條件畫成結果。"},
- {k:"起來（動作開始）",aliases:["V起來（開始）","動詞起來（開始）"],c:"趨向／結果補語的引申用法",f:"video",r:"表示某動作或狀態開始出現，重點在由未開始到開始的變化。",fo:"清楚呈現動作／狀態從未出現到開始出現。",strategy:"以連續鏡頭呈現開始的轉折點；不可只呈現動作已持續很久的結果。"},
- {k:"著（持續狀態）",aliases:["V著","動詞＋著"],c:"持續貌",f:"image",r:"表示動作或狀態持續，重點在某一狀態維持。",fo:"呈現穩定維持中的姿態或狀態。",strategy:"定格呈現持續狀態，避免畫成動作剛開始或已經結束。"},
- {k:"一邊……一邊……",aliases:["一邊...一邊...","一邊…一邊…"],c:"同時進行",f:"video",r:"表示兩個動作同時進行，須讓兩個動作在同一時間段內可辨識。",fo:"同一人物或同一主體同步進行兩個動作。",strategy:"固定或穩定鏡頭，同時看見兩個動作；不可剪成先後發生。"},
- {k:"離",aliases:["A離B"],c:"距離關係",f:"image",r:"表示兩地／兩物之間的距離關係，需有清楚參照點。",fo:"標明兩個位置及其相對距離。",strategy:"採簡潔平面位置圖；若未提供距離數值，不虛構公里或精確比例。"},
- {k:"一點也不……",aliases:["一點也不...","一點都不……","一點都不..."],c:"強烈否定",f:"contrast",r:"強調完全否定某種狀態或行為，需由語境顯示否定範圍。",fo:"呈現被否定的狀態不存在，而非只表現程度稍低。",strategy:"用正反情境或程度刻度對照；不可用模糊表情代替否定語義。"},
- {k:"還是……吧",aliases:["還是...吧","還是…吧","還是……吧！"],c:"建議／選擇",f:"video",r:"常用於提出較合適的選擇或建議，語氣需依上下文理解。",fo:"呈現提出建議的情境與對話對象的反應。",strategy:"呈現選項、提出建議及對方回應；不可只拍單人做決定而失去建議語用。"},
- {k:"一點（少量／程度）",aliases:["一點"],c:"數量／程度",f:"image",r:"表示少量或較小程度，須依搭配詞與句意判定。",fo:"用可比較的份量或程度呈現「少量／稍微」。",strategy:"以大小或份量對比呈現；避免將「一點」誤解成位置上的點。"},
- {k:"雙音節形容詞重疊",aliases:["形容詞重疊","AABB"],c:"形容詞重疊",f:"image",r:"常用來描寫狀態、樣態或程度，具體語義依形容詞而定。",fo:"呈現例句中形容詞所描述的具體狀態。",strategy:"以人物／物件狀態為主，不自行推論成情緒或誇張程度。"},
- {k:"不太",aliases:["不太＋形容詞","不太＋動詞"],c:"程度副詞／否定",f:"contrast",r:"表示程度不高或不十分，語義需依後接成分判斷。",fo:"呈現「有，但程度不高」而非「完全沒有」。",strategy:"使用程度尺或兩種程度的對照，保留「不是完全否定」的差異。"},
- {k:"方位詞",aliases:["左邊","右邊","上邊","下邊","裡邊","外邊","旁邊","前面","後面"],c:"方位詞",f:"image",r:"表示物件相對於參照物的位置。",fo:"參照物與目標物同時清楚出現，位置關係無歧義。",strategy:"使用簡潔空間示意圖；必要時可用箭頭／圖示輔助，不生成錯誤文字標籤。"},
- {k:"哪裡都……",aliases:["哪裡都...","哪裡都…","哪兒都……"],c:"遍指／全面範圍",f:"contrast",r:"表示所有相關地點都符合某情況，重點是範圍全面。",fo:"多個不同地點都呈現同一情況。",strategy:"多格場景拼貼，所有格子呈現一致情況；避免只呈現單一地點。"},
- {k:"……得不得了",aliases:["得不得了","…得不得了"],c:"程度補語",f:"image",r:"表示程度非常高，具體情緒或狀態依前面的詞語判定。",fo:"誇張但自然地呈現例句所指的高程度狀態。",strategy:"以可觀察的表情／狀態呈現高程度，不增加例句未提及的情節。"},
- {k:"看起來",aliases:["看起来"],c:"推測／外觀評估",f:"image",r:"依觀察到的外觀或線索作出判斷，需同時呈現觀察依據與判斷對象。",fo:"觀察者、觀察線索及被評估對象清楚可見。",strategy:"畫面突出可觀察線索，不把推測結果呈現成已確認的客觀事實。"},
- {k:"正在",aliases:["正在＋動詞"],c:"進行貌",f:"video",r:"表示某動作在參照時間正在進行，重點是動作尚未完成。",fo:"動作處於進行中途，不呈現為已完成。",strategy:"從動作中段開始並維持一段時間；不要只呈現開始或完成瞬間。"},
- {k:"如果／要是……就……",aliases:["如果...就...","如果…就…","要是...就...","假設條件句"],c:"假設條件複句",f:"contrast",r:"建立假設條件與可能結果之間的關係，不代表條件已經發生。",fo:"清楚區分假設條件與推論結果。",strategy:"使用條件→結果流程圖或分支圖，標示為假設情境，不呈現成已發生的紀錄。"},
- {k:"把字句",aliases:["把＋受詞＋動詞","把字句（處置）","把……放在／存在……"],c:"處置句",f:"video",r:"突出主語對受詞施加處置，以及受詞位置／狀態的變化。",fo:"同時呈現施事者、受事物件、動作及結果。",strategy:"依序呈現動作前、處置過程、結果狀態；結果必須符合例句。"},
- {k:"除了……還……",aliases:["除了...還...","除了…還…","除了……也……"],c:"補充／累加",f:"image",r:"在已提及項目之外，再增加其他項目。",fo:"原有項目與新增項目都清楚出現，呈現累加而非取代。",strategy:"以並列清單式構圖呈現既有項目＋新增項目；不可把新增項目畫成替代品。"},
- {k:"找到",aliases:["動詞＋到（找到）"],c:"結果補語／結果動詞",f:"video",r:"重點在尋找後達成發現目標的結果。",fo:"呈現尋找、發現目標及找到後的結果。",strategy:"分成搜尋過程與發現瞬間，明確呈現由未找到到找到的變化。"}
-];
-const LABEL={image:"單張示意圖",video:"短影片",contrast:"對照／流程圖",weak:"非視覺化口語／互動活動"};
+/* 華語教學視覺化提示詞引擎｜離線分層判斷 */
+const LABEL={image:"單張情境圖片",video:"短影片",diagram:"關係圖／對照圖",sequence:"連續步驟圖",multiscene:"多情境圖解",weak:"暫不建議生成"};
+const STATUS_LABEL={ready:"適合直接視覺呈現",support:"適合輔助呈現，仍需例句／講解",insufficient:"資料未完整，請補充必要欄位",limited:"不宜單靠視覺表達"};
 const $=id=>document.getElementById(id);
-function norm(t){return String(t).toLowerCase().replace(/[\s　]/g,"").replace(/[，。！？；：、]/g,"").replace(/[⋯…]/g,"").replace(/\.{2,}/g,"");}
-function matchKB(g){const t=norm(g);return KB.find(x=>[x.k,...x.aliases].some(a=>norm(a)===t))||null;}
-// 不要求使用者輸入省略號；常見關聯格式可直接以「因為所以」等形式輸入。
-const PAIRED_PATTERNS=[
-  {re:/因為.*所以/,name:"因果複句",r:"前分句說明原因，後分句呈現結果。",fo:"清楚區分原因與結果，讓因果方向一眼可辨。",strategy:"以「原因 → 結果」呈現；箭頭由原因指向結果，不添加例句沒有的因果。"},
-  {re:/只要.*就/,name:"條件複句",r:"前分句提出條件，後分句說明條件成立時的結果。",fo:"呈現條件與可能結果的對應關係。",strategy:"以「條件 → 結果」流程圖呈現；不可把尚未成立的條件畫成已發生事實。"},
-  {re:/除非.*(否則|才)/,name:"必要條件複句",r:"前分句提出必要條件，後分句說明條件不成立或成立時的結果，須依完整句式判斷。",fo:"突出必要條件，以及條件與結果之間的限制關係。",strategy:"以條件分支圖呈現成立／不成立的結果；不可省略否定或限制關係。"},
-  {re:/不但.*(而且|還|也)/,name:"遞進複句",r:"後分句在前分句基礎上增加更進一步的內容。",fo:"呈現前後兩項內容的累加與遞進，不是二選一。",strategy:"以兩層遞進或逐步增加的構圖呈現，後項須比前項更進一步。"},
-  {re:/即使.*(也|還是)/,name:"讓步複句",r:"前分句提出假設或不利情況，後分句呈現仍然成立的結果。",fo:"同時呈現讓步情況與不受其影響的結果。",strategy:"以假設情境和仍然成立的結果對照；不可把假設畫成已發生事件。"},
-  {re:/雖然.*(但是|可是|卻)/,name:"轉折／讓步複句",r:"前分句提出情況，後分句呈現與一般預期不同的結果。",fo:"突出前後分句的反差。",strategy:"以雙區對照呈現前提與實際結果，避免把兩者畫成因果。"},
-  {re:/與其.*不如/,name:"取捨複句",r:"說話者比較兩種選擇，並表達較傾向後者。",fo:"呈現兩個選項及說話者偏好的選擇。",strategy:"並列呈現兩個選項，清楚突出較推薦的一項；不可畫成兩者都採用。"},
-  {re:/既.*又/,name:"並列複句",r:"兩個特點或情況同時成立。",fo:"讓兩項特點同時可見，呈現並存而非先後。",strategy:"以同一人物或事物同時呈現兩項特點，不要拆成先後事件。"},
-  {re:/(愈|越).*(愈|越)/,name:"漸進／比例關係",r:"一方程度變化時，另一方也隨之變化。",fo:"呈現兩個程度之間同步增減的趨勢。",strategy:"以同方向變化的雙軸、刻度或連續畫面呈現趨勢，不虛構數值。"},
-  {re:/一.*就/,name:"先後／條件關係",r:"前一事件或條件出現後，後一事件隨即發生。",fo:"呈現前後事件的緊密先後關係。",strategy:"以連續兩格或短時間線呈現前項發生後，後項立即出現；不要擅自添加因果解釋。"}
-];
-function hasPairedGrammar(t){return PAIRED_PATTERNS.some(p=>p.re.test(t));}
-function canonicalGrammar(g){
- const t=norm(g), forms=[["因為所以","因為……所以……"],["只要就","只要……就……"],["除非否則","除非……否則……"],["除非才","除非……才……"],["不但而且","不但……而且……"],["不但還","不但……還……"],["即使也","即使……也……"],["雖然但是","雖然……但是……"],["雖然可是","雖然……可是……"],["與其不如","與其……不如……"],["既又","既……又……"],["愈愈","愈……愈……"],["越越","越……越……"],["一就","一……就……"]];
- const found=forms.find(([a])=>t===a);return found?found[1]:g;
+const clean=s=>(s||"").trim().replace(/\s+/g," ");
+const norm=s=>clean(s).replace(/[⋯…．。！？、，；：\s]/g,"");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let lastResult=null;
+function result(f,strategy,status,r,fo,limitation="",basis="") {return {f,strategy,status,r,fo,limitation,basis};}
+function exactOrPhrase(text,arr){return arr.some(x=>text===x||text.includes(x));}
+function inferVocab(word,meaning,example){
+ const w=norm(word),m=clean(meaning),e=clean(example),n=norm(m),en=norm(e),context=m+' '+e;
+ if(!w||!m)return result("weak","資料未完整","insufficient","缺少生詞或詞義，無法確認本次教學內容。","請補充生詞及本課要教的詞義。","","必要欄位未填寫");
+ const is=(arr)=>arr.includes(w), has=(re)=>re.test(context), eh=(re)=>re.test(e);
+ // 優先判斷語意功能，避免「狀態」等泛詞搶先攔截抽象詞或變化詞。
+ const spatialWords=["左邊","右邊","上面","下面","前面","後面","裡面","外面","中間","旁邊","附近","對面","東邊","西邊","南邊","北邊","裡頭","外頭","周圍","遠處","角落"];
+ const timeWords=["以前","過去","現在","將來","未來","最近","剛才","立刻","馬上","最後","首先","後來","從前","同時","暫時","永遠"];
+ const changeWords=["增加","減少","上升","下降","成長","變化","改變","融化","蒸發","凝固","發芽","開花","枯萎","變大","變小","變多","變少","逐漸","慢慢","漸漸"];
+ const socialWords=["你好","您好","再見","早安","晚安","謝謝","不客氣","對不起","不好意思","沒關係","請問","歡迎","恭喜","生日快樂","辛苦了","拜託","邀請","拒絕","接受","道歉","感謝","請求","答應","提醒","建議","鼓勵","安慰","抱怨","解釋","商量","討論","打招呼","告別","道謝","原諒"];
+ const abstractWords=["猶豫","選擇","決定","考慮","擔心","緊張","期待","失望","放心","驚訝","誠實","勇敢","努力","責任","自由","公平","習慣","文化","經驗","機會","印象","友誼","成功","失敗","幸福","孤單","寂寞","希望","願望","夢想","壓力","個性","態度","觀念","價值","原則","權利","義務","道德","意義","目的","尷尬","豐富","節省","合作","信任","尊重","耐心","自信"];
+ const relationWords=["比較","相同","不同","差異","相反","對比","優點","缺點","原因","結果","影響","關係","分類","種類","包含","比例","左右","上下","裡外","前後","距離","方向","位置"];
+ const actionWords=["熄滅","找到","發現","尋找","等待","排隊","搬","搬運","推","拉","切","洗","煮","倒","打開","關上","穿上","脫下","上車","下車","進入","離開","交換","寄出","送給","起床","刷牙","洗澡","做飯","游泳","跳舞","跑步","走路","合作","追趕","追上","追逐","逃跑","奔跑","跳躍","跳起","跳下","跌倒","摔倒","滾動","滑落","飛起","掉下","倒下","握手","擁抱","揮手","轉身","爬上","爬下","穿過","拿起","放下","攪拌","攀爬"];
+ const stateWords=["高興","開心","難過","傷心","生氣","憤怒","害怕","疲倦","累","害羞","安靜","熱鬧","乾淨","髒","整齊","凌亂","漂亮","高","矮","胖","瘦","明亮","黑暗","潮濕","乾燥","冷","熱","酸","甜","苦","辣","鹹","香","臭","柔軟","堅硬","破","完整","空","滿","擁擠","空曠","繁忙","忙碌"];
+ const concreteWords=["桌子","椅子","書包","手機","電腦","雨傘","衣服","鞋子","帽子","水果","蘋果","香蕉","西瓜","蔬菜","餐具","房間","教室","學校","醫院","車站","公園","超市","市場","銀行","郵局","餐廳","老師","學生","醫生","警察","司機","家人","朋友","動物","植物","狗","貓","鳥","魚","花","樹","房子","公車","捷運","火車","飛機","腳踏車","地圖","照片","信","禮物","工具"];
+ // 例句與詞義共同提供證據；若有明顯的變化／空間／時間線索，優先依語境選媒材。
+ if(is(spatialWords)||has(/方位|位置|在左|在右|在上|在下|旁邊|附近|對面|中間|前方|後方|裡面|外面|距離|方向/))
+  return result("diagram","空間方位／參照位置","ready","詞義或例句涉及參照物與相對位置，適合用固定視角及空間關係呈現。","固定觀察視角與參照物，清楚呈現目標位置；避免鏡像、視角切換或模糊方向。","需確認方位是以誰或什麼物件為參照。",is(spatialWords)?"目標詞命中空間方位詞類":"詞義／例句提供空間位置線索");
+ if(is(timeWords)||/時間|過去的時間|未來的時間|某個時候|時間點/.test(m))
+  return result("sequence","時間概念／時間順序","support","詞義或例句涉及時間定位，時間軸或前後對照比單一物件圖片更清楚。","以簡潔時間軸或前後情境呈現時間位置；不自行添加具體日期或時間長度。","時間詞常依語境變化，應以本課例句為準。",is(timeWords)?"目標詞命中時間詞類":"詞義／例句提供時間線索");
+ // 動態事件優先：若詞義或例句呈現可觀察的移動、追逐、操作、互動或連續事件，優先使用短影片。
+ const dynamicEvent=/追趕|追上|追逐|逃跑|奔跑|跑過去|跑向|跳起|跳下|跳過|跌倒|摔倒|滾動|滑落|飛起|掉下|倒下|握手|擁抱|揮手|轉身|爬上|爬下|穿過|拿起|放下|搬運|推開|拉開|揮舞|攪拌|游向|游過|走進|走出|衝出去|衝進|互相幫忙|一起搬|一起推|一起拉/;
+ const physicalChangeWords=["融化","蒸發","凝固","發芽","開花","枯萎"];
+ if(is(actionWords)||dynamicEvent.test(context)||is(physicalChangeWords))
+  return result("video","動態動作／事件過程","ready","詞義或例句包含可觀察的動作、人物互動、物件移動或物理變化；短影片能呈現事件前後與連續過程。","生成約 6–10 秒連續短影片，清楚呈現事件起始、關鍵動作／變化及自然結果；保持人物、物件、場景與鏡頭連貫，不跳接、不倒放、不增添例句未支持的事件。","若教學焦點只在辨識單一姿勢或靜態結果，可改用單張圖片；若只需比較階段，可改用連續步驟圖。",is(actionWords)?"目標詞命中擴充動態動作詞類":is(physicalChangeWords)?"目標詞屬可觀察的物理狀態變化":"詞義／例句命中具體動態事件線索");
+ if(is(changeWords)||has(/逐漸|慢慢|漸漸|越來越|增加|減少|變多|變少|變大|變小|從.{0,12}變成|由.{0,12}變成|狀態轉變|數量變化|過程/))
+  return result("sequence","狀態／數量變化過程","ready","詞義或例句包含可觀察的變化，連續階段能呈現變化前、中、後。","以 3–4 格呈現起始狀態、關鍵變化與結果；保持主體、尺度、視角一致，只改變必要特徵。","若變化是連續且細節重要，可將連續步驟圖改為短影片。",is(changeWords)?"目標詞命中變化詞類":"詞義／例句明確描述變化過程");
+ if(is(socialWords)||has(/問候|打招呼|問好|寒暄|向別人問候|見面時|表示歡迎|表示感謝|表達歉意|禮貌地向|對話|回應/))
+  return result("multiscene","社交互動／語用情境","ready","詞語用於人際互動，適合透過說話者、對象、場合與回應呈現使用功能。","以 2–3 個貼近詞義的日常情境呈現互動雙方及自然回應；每格凸顯相同語用功能。","語氣、場合與禮貌程度仍需搭配例句或教師說明。",is(socialWords)?"目標詞命中社交互動詞類":"詞義／例句描述人際互動");
+ if(is(abstractWords)||has(/抽象概念|心理活動|心理狀態|價值觀|態度|觀念|看法|想法|不容易直接看見|無形的概念|心裡|內心|情緒/))
+  return result("multiscene","抽象概念／多情境例證","support","詞義較抽象，多個具體例證較能呈現共同特徵，避免用單一象徵畫面取代定義。","以 2–3 個生活情境呈現可觀察的選擇、行為或結果，讓學生歸納共同概念。","需要教師透過詞義解釋、例句或討論歸納概念。",is(abstractWords)?"目標詞命中抽象概念詞類":"詞義／例句描述抽象心理或觀念");
+ if(is(relationWords)||has(/兩者|彼此|之間|相對位置|原因和結果|原因與結果|比較|差異|分類|包含|比例|關係/))
+  return result("diagram","比較／分類／關係結構","ready","詞義指向可用對照、分類或關係結構呈現的概念。","只呈現詞義明確支持的參照物、比較條件或關係方向。","不得自行補出未提供的比較基準、分類標準或因果。",is(relationWords)?"目標詞命中關係詞類":"詞義描述關係概念");
+ if(is(stateWords)||has(/感到|感覺|呈現|處於|具有.{0,6}(情緒|心情|狀態)|外觀看起來|情緒|心情|狀態/))
+  return result("image","外觀／情緒／狀態辨識","ready","詞義描述可觀察的外觀、情緒或狀態，單張情境圖可聚焦辨識線索。","聚焦一個最具辨識度的狀態，透過表情、姿態或環境線索呈現，避免只靠誇張符號表達。","情緒或程度詞可搭配例句，避免把單一表情當成完整詞義。",is(stateWords)?"目標詞命中狀態詞類":"詞義描述可觀察狀態");
+ if(is(concreteWords)||has(/一種.{0,5}(人|物品|食物|工具|動物|植物|場所|地方)|用來.{0,8}|可以拿來|可以用來|看得到|摸得到|具體的(人|物|地方)/))
+  return result("image","具體人物／物件／場所辨識","ready","目標詞或詞義指向具體人物、物件、場所或可觀察對象。","以清楚、典型的主體為中心；必要時呈現自然使用情境，不堆疊無關物件。","若詞語有多種指涉，以本課詞義為準。",is(concreteWords)?"目標詞命中具體名詞詞類":"釋義描述具體對象");
+ return result("multiscene","一般詞義／保守情境呈現","support","必要資料已提供，但系統未能可靠歸入既有詞類。改以多個貼近詞義的生活例證呈現，不臆測未提供的語意特徵。","依照教師提供的詞義與例句，設計 2 個最直接、低推論的生活情境；每格只呈現詞義明確支持的內容。","此為保守媒材建議，請教師確認例證符合本課詞義。","必要欄位完整；未命中專門分類，啟用保守生成");
 }
-function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function safeText(t){return String(t).replace(/[<>]/g,"");}
-function classifyUnknown(g,e){
- const t=norm(g), x=norm(e);
- const paired=PAIRED_PATTERNS.map(p=>p.re);
- const timeMarks=["正在","正要","剛","剛才","已經","曾經","從來","一直","終於","立刻","馬上","一開始","逐漸","慢慢"];
- const motionMarks=["開始","起來","下去","下來","出來","進去","回來","過去","完成","完","好","到"];
- const spatialMarks=["旁邊","附近","中間","對面","之間","以外","以內","以後","以前","上面","下面","裡面","外面"];
- const pragmaticMarks=["不如","何必","幹嘛","難道","恐怕","看來","據說","聽說","最好","應該","必須","可以"];
- const degreeMarks=["比較","更","最","越來越","不太","稍微","差不多","幾乎","完全","一點也不"];
- let f="contrast", c="語意關係／複句", r="未收錄項目，依語法形式與例句線索推估；仍需教師核對。", fo="把例句中的兩個語意部分及其關係清楚呈現。", strategy="以分區、箭頭或流程呈現前後部分的關係；不可添加例句未提供的因果或時間資訊。", confidence="低", basis="系統未找到完全相符的資料庫條目，採用保守的關係圖呈現。";
- if(paired.some(re=>re.test(t))){const pair=PAIRED_PATTERNS.find(p=>p.re.test(t));f="contrast";c=pair.name;r=pair.r;fo=pair.fo;strategy=pair.strategy;confidence="中";basis="依語法點中的成對關聯標記辨識。";}
- else if(timeMarks.some(w=>t.includes(w))||/過（|過\)|了（|著（/.test(g)) {f="video";c="時間／體貌／事件進程";r="例句可能涉及事件時間、持續、完成或先後變化。";fo="讓學習者看見事件在時間中的位置或狀態變化。";strategy="以連續時間段呈現事件開始、進行、完成或延續；只呈現例句支持的階段，不擅自補出完整故事。";confidence="中";basis="偵測到時間或體貌標記。";}
- else if(motionMarks.some(w=>t.includes(w))||/[動詞]?(完|好|到|見|懂|清楚)$/.test(g)){f="video";c="動作／結果變化";r="語法形式可能突出動作過程與結果狀態的轉變。";fo="同時看見動作前、動作過程及結果，尤其要突出結果是否達成。";strategy="以連續鏡頭呈現動作及其結果；結果必須符合例句，不能只畫動作而忽略結果。";confidence="中";basis="偵測到動作或結果補語線索。";}
- else if(spatialMarks.some(w=>t.includes(w))){f="image";c="空間／位置關係";r="例句可能表達物件、人物或事件的空間位置。";fo="讓參照物與目標物同時出現，位置關係清楚且無歧義。";strategy="採簡潔平面位置示意圖，視角一致；不虛構距離數值或未提及的地標。";confidence="中";basis="偵測到位置或空間關係詞。";}
- else if(degreeMarks.some(w=>t.includes(w))){f="contrast";c="程度／比較關係";r="例句可能涉及程度高低、比較或範圍差異。";fo="用可比較的兩個狀態或程度刻度呈現差異。";strategy="採同一尺度比較，保留程度差異；不可把部分否定畫成完全沒有。";confidence="中";basis="偵測到程度或比較線索。";}
- else if(pragmaticMarks.some(w=>t.includes(w))){f="weak";c="語用／說話者態度";r="此類功能常依說話者意圖、語氣及互動脈絡理解，單靠靜態圖像容易失真。";fo="優先呈現說話者、聽話者、交際目的及對話反應。";strategy="改用角色扮演、情境選擇或對話辨識活動，讓學生從語境判斷語氣與交際功能。";confidence="中";basis="偵測到較依賴語境與說話者態度的語用標記。";}
- return {k:"",c,f,r,fo,strategy,confidence,basis,unknown:true};
+function classifyGrammar(g,e){
+ const G=norm(g),E=clean(e),N=norm(e),make=(f,s,status,r,fo,lim="",basis="")=>result(f,s,status,r,fo,lim,basis);
+ // 語法點也檢查例句中的可觀察事件；只有句型功能與事件過程相符時才升級為影片。
+ const grammarDynamic=/追趕|追上|追逐|逃跑|奔跑|跑過去|跑向|跳起|跳下|跳過|跌倒|摔倒|滾動|滑落|飛起|掉下|倒下|握手|擁抱|揮手|轉身|爬上|爬下|穿過|拿起|放下|搬運|推開|拉開|揮舞|攪拌|游向|游過|走進|走出|跑進|跑出|跑向|丟進|丟出|投進|吹開|打開|關上|放進|取出|穿上|脫下|倒進|切開|洗乾淨|煮熟|融化|蒸發|凝固|發芽|開花|枯萎/;
+ const hasDynamicEvent=grammarDynamic.test(E);
+ const dynamicVideo=(strategy,reason,basis)=>make("video",strategy,"ready",reason,"生成約 6–10 秒連續短影片，依例句呈現起始狀態、關鍵動作或互動、事件結果；人物、物件、服裝、場景與鏡頭保持一致，不跳接、不倒放，也不補入例句未提供的參與者或事件。","若教學焦點只在句型結構或事件先後，而不需要觀察動作細節，可改用關係圖或連續步驟圖。",basis);
+ if(!G||!E)return make("weak","資料未完整","insufficient","缺少語法點或例句。","請補充語法點及例句。","","必要欄位未填寫");
+ const has=(...xs)=>xs.some(x=>G.includes(norm(x))), ex=(re)=>re.test(E), both=(re)=>re.test(G)&&re.test(E);
+ // 完整句式先於單字標記，避免「除了」被「了」誤判。
+ if(has("除了以外","除了之外","除了…以外","除了…之外"))return make("diagram","範圍排除／補充關係","support","「除了……以外／之外」可能表示排除或補充，須依例句辨認具體功能。","依例句呈現範圍、被排除或額外納入的項目；不可自行假定是排除義或包含義。","教師需確認本句是「不包括」還是「還包括」的用法。","命中完整「除了……以外／之外」結構，避免誤觸「了」字規則");
+ if(has("不但而且","不僅而且","不只而且","不但…而且"))return make("diagram","遞進／追加關係","ready","前後分句呈現遞進或追加資訊。","以同一主題呈現第一層資訊與更進一步的第二層資訊，避免畫成因果。","依例句確認遞進焦點。","命中遞進複句完整結構");
+ if(has("越越","越…越"))return make("sequence","程度同步變化","ready","兩個變項隨程度增加而呈現同步變化。","以連續階段呈現一方變化與另一方相應變化；保持比較尺度一致。","例句需能支持兩者的變化方向。","命中「越……越……」結構");
+ if(has("又又","又…又"))return make("diagram","並列特徵／雙重狀態","ready","同一對象同時具有兩項特徵或狀態。","同一主體並列呈現兩項特徵，避免誤畫成先後發生的兩個事件。","依例句確認兩項特徵是否同時成立。","命中「又……又……」並列結構");
+ if(has("與其不如","與其…不如"))return make("diagram","選擇取捨／偏好比較","ready","句式呈現兩種選項之間的取捨或較佳選擇。","並列兩個選項，依例句凸顯說話者較傾向的選擇；不可改變原句立場。","需呈現選擇理由時，僅使用例句明確提供的理由。","命中「與其……不如……」選擇結構");
+ if(has("被字句","被動句","被動式")||(/^被/.test(G)&&ex(/被.{0,20}(了|過|著|到|成|打|罵|拿|偷|吃|看|發現)/)))return hasDynamicEvent?dynamicVideo("被動事件／受事變化","例句中的被動事件包含可觀察的動作或結果變化，短影片能同時呈現受事者、事件及結果。","命中被動句式，且例句含動態事件線索"):make("sequence","被動事件／受事結果","ready","被動句以受事者為句子焦點，呈現事件作用於受事者及其結果。","清楚呈現受事者、動作者（若例句有提供）、動作及結果；不可任意補入施事者。","部分被字句可省略施事者，依原句呈現。","命中被動句式");
+ if(has("難道","反問句","反問語氣","難道嗎"))return make("multiscene","反問／強調語氣","ready","疑問形式在此表達反問、強調或說話者立場，適合用具體語境呈現話語意圖。","依例句呈現說話者、對話對象及引發反問的情境；以表情、姿態和情境落差表達語氣，不自行改寫句意。","需搭配原句講解反問並非真正索取資訊；語氣仍依上下文判斷。","命中反問句式");
+ if(has("一邊一邊","一面一面","一方面一方面","同時"))return make("video","同步動作／同時關係","ready","語法點標示同時或並行關係。","同一場景呈現同一人物同時進行兩個可辨識動作，避免表現成先後。","例句若不是兩個同時動作，請確認語法點填寫是否精確。","命中同步結構");
+ if(has("雖然但是","雖然…但是","儘管但是","即使也","縱使也"))return make("diagram","讓步／轉折對照","ready","語法點表示讓步關係，適合呈現預期與實際結果的落差。","並列呈現讓步條件與實際結果；不誇大兩者的因果關係。","需搭配例句說明轉折焦點。","命中讓步複句完整結構");
+ if(has("因為所以","由於因此","既然就","因果句"))return make("diagram","原因與結果","ready","語法點表示因果或理由關係。","以單向箭頭連接原因與結果，不加入輸入未支持的因素。","避免把時間先後誤畫成因果。","命中因果複句結構");
+ if(has("如果就","要是就","假如就","只要就","除非才","無論都","不管都","條件句"))return make("diagram","條件／假設關係","support","語法點涉及條件或假設與結果的關係。","以條件與結果的對應關係呈現，區分假設、必要條件與可能結果，不畫成必然事實。","需搭配句型結構、語氣及例句講解。","命中條件複句結構");
+ if(has("先再","先然後","接著","然後","最後","之前","以後","順序"))return hasDynamicEvent?dynamicVideo("連續動作／事件先後","例句包含明確的連續動作，短影片可呈現動作如何依序發生，同時保留句型所表達的先後關係。","命中順序結構，且例句含動態事件線索"):make("sequence","時間順序／事件階段","ready","語法點涉及事件先後或時間順序。","以 3–4 格呈現必要階段，人物、物件與場景保持一致。","若重點其實是條件或因果，應重新確認語法功能。","命中順序結構");
+ if(has("把字句","處置式")||(/^把/.test(G)&&ex(/把.{1,12}(放|拿|打開|關上|搬|吃|寫|洗|做|收|交)/)))return hasDynamicEvent?dynamicVideo("處置動作／結果變化","例句中的把字句包含具體處置動作，短影片能呈現受事物件如何經過動作而產生結果。","命中把字句處置結構，且例句含動態事件線索"):make("sequence","處置動作／結果位置","ready","把字句涉及對受事物的處置及結果。","呈現施事者、受事物件、處置動作及結果狀態，前後一致。","例句需有清楚的受事與處置結果。","命中把字句處置結構");
+ if(has("存現句","存在句","有字句"))return make("diagram","存在／場所與事物關係","ready","存現句呈現某場所中存在、出現或消失的人事物。","先建立場所，再呈現存在或出現的對象；依例句區分存在、出現與消失。","不可把「有」一律解釋為所有關係。","命中存現句類型");
+ if(has("連動句","連動式"))return hasDynamicEvent?dynamicVideo("連動動作／目的關係","例句包含可觀察的連續動作，短影片能呈現同一主體的動作銜接；若句意表目的，需保留目的與主要動作的關係。","命中連動句類型，且例句含動態事件線索"):make("sequence","連續動作／目的關係","support","連動句包含同一主體相關聯的多個動作，可能表示先後、方式或目的。","依例句呈現動作順序及主體一致性；若表目的，視覺上標出目的動作與主要動作的關係。","連動句內部關係需由例句判斷，不能一律視為單純先後。","命中連動句類型");
+ if(has("比較句","比較","更","最","不如","沒有那麼","跟一樣","和一樣"))return make("diagram","程度／對象比較","ready","語法點涉及比較或程度差異。","使用共同尺度、相同條件與固定參照物並列比較，不誇大差異。","確認比較對象與比較維度。","命中比較結構");
+ if(has("方位","位置","方向","距離","在上","在裡"))return make("diagram","空間位置／距離","ready","語法點指向空間參照關係。","固定參照物，清楚呈現目標物的相對位置、方向或距離。","依完整句型確認空間關係。","命中空間關係");
+ if(has("持續體著","動態助詞著","進行體"))return make("video","動作進行／持續狀態","support","語法點涉及進行或持續體貌，影片能提供時間線索。","依例句呈現動作正在進行或狀態持續，避免把進行與完成混淆。","必須搭配完整例句及時間語境。","命中進行／持續體標記");
+ // 多義助詞須以「獨立形式」命中，不能只因其他語法名稱含同一字就觸發。
+ if(["了","過","才","就","還是","是的","著"].includes(G)||has("完成體了","經驗體過","持續體著","是…的"))return make("multiscene","多義形式／語境對照","support","這類形式可能承擔多種功能；依例句呈現本次用法，避免只憑字形推定語法功能。","以例句中的具體情境為主，必要時用對照情境呈現時間、體貌或焦點差異；保留原句供教師講解。","請教師確認本句中助詞或副詞的具體功能。","命中獨立多義語法形式，採語境限定呈現");
+ if(has("正在","進行體","持續體","動態助詞著"))return make("video","動作進行／持續狀態","support","語法點涉及進行或持續體貌，影片能提供時間線索。","依例句呈現動作正在進行或狀態持續，避免把進行與完成混淆。","必須搭配完整例句及時間語境。","命中進行／持續標記");
+ if(has("程度補語","結果補語","方向補語","可能補語","補語","重疊"))return make("diagram","補語／形式與結果關係","support","語法點涉及形式與結果、程度或方向的對應，視覺可作輔助。","依例句呈現形式所對應的狀態、結果或方向，不只畫出句子表面動作。","請教師確認具體補語類型與功能。","命中補語或重疊類型");
+ // 補充動態句式：方向／趨向、結果變化等句型，若例句有具體事件，改用影片呈現語法功能。
+ if(has("方向補語","趨向補語","結果補語","動作結果","動作過程","事件過程")&&hasDynamicEvent)
+  return dynamicVideo("動作方向／結果補語","例句中的動作具有清楚方向或結果，短影片能呈現動作路徑及其落點，協助理解補語功能。","命中動作補語類型，且例句含動態事件線索");
+ if((has("動作句","動作過程","事件過程","動態句")||/V起來|V下去|V過來|V過去/.test(G))&&hasDynamicEvent)
+  return dynamicVideo("動作過程／方向變化","例句包含可觀察的連續事件，短影片能呈現動作發生、方向或結果，讓語法形式與事件過程對應。","語法名稱含動態事件／方向線索，且例句提供具體動作");
+ // 用例句線索做保守校正：若句子有明確時序、對照或互動，提示理由會指出其依據，但不假裝完成完整句法分析。
+ let cue="例句未提供足以安全確定細分類的線索";
+ if(ex(/先.{0,12}(再|然後|接著)|最後/))cue="例句呈現明確事件先後";
+ else if(ex(/但是|可是|然而|卻|不過/))cue="例句含轉折連接線索";
+ else if(ex(/因為|所以|因此|由於/))cue="例句含因果連接線索";
+ else if(ex(/如果|要是|只要|除非/))cue="例句含條件連接線索";
+ return make("multiscene","語境例證／保守呈現","support","系統未能將語法名稱可靠對應到專門規則。會保留原例句，以低推論情境輔助呈現，不宣稱已完成完整語法分析。","以例句中的人物、事件與情境建立 1–2 個簡潔畫面；視覺只呈現句子明確支持的內容，保留語法形式供教師講解。","請教師確認語法功能；本提示詞是情境輔助，不代表系統已完成語法分析。",cue+"；未命中專門規則，啟用保守生成");
 }
-function buildPrompt(medium,g,e,lesson,scene,k){
- const details=[lesson?`教材／單元：${lesson}`:"",`目標語法：${canonicalGrammar(g)}`,`例句：${e}`,scene?`情境補充：${scene}`:""].filter(Boolean).join("\n");
- const accuracy="請忠實呈現例句中的語意與人物／事件關係，不改寫句意、不添加例句未提供的情節。畫面不需生成中文句子、字幕或浮水印。";
- if(medium==="image")return `請製作一張華語第二語言教學用示意圖。\n${details}\n呈現重點：${k.fo}\n構圖：${k.strategy}\n${accuracy}畫面主體清楚、背景簡潔、資訊一眼可辨。`;
- if(medium==="video")return `請製作一段約 8–12 秒的華語語法教學短影片。\n${details}\n呈現重點：${k.fo}\n動態安排：${k.strategy}\n${accuracy}動作連續自然，人物與道具前後一致，避免跳接造成時間或因果混亂。`;
- if(medium==="contrast")return `請製作一張華語語法教學對照圖／流程圖。\n${details}\n呈現重點：${k.fo}\n資訊安排：${k.strategy}\n${accuracy}以清楚分區、箭頭或時間線呈現關係，避免多餘裝飾與自行生成文字標籤。`;
- return `請設計一個 3–5 分鐘的華語課堂口語／互動活動，不要製作圖片或影片。\n${details}\n教學重點：${k.fo}\n活動方式：${k.strategy}\n請提供簡短的活動步驟、教師提問、學生可能回答及回饋方式；讓學生從語境辨認語意或說話者意圖，不要只背誦定義。`;
-}
-function analyze(){
- const g=$("grammar").value.trim(),e=$("example").value.trim(),lesson=$("lesson").value.trim(),scene=$("scene").value.trim();
- const out=$("output");
- if(!g||!e){out.innerHTML='<p class="hint">請先填寫「語法點」與「例句」，兩者都是必要資料。</p>';$("status").textContent="請先填寫「語法點」與「例句」。";return;}
- if(g.length>60||e.length>300){out.innerHTML='<p class="hint">語法點請控制在 60 字內，例句請控制在 300 字內，避免輸入整段教學說明。</p>';return;}
- const knownItem=matchKB(g);
- // 一般名詞／才藝等非結構性詞彙不應被當作語法點處理；保留單音節功能詞供未收錄分析。
- const normalizedGrammar=norm(g);
- const hasGrammarShape=/[＋+／\/]|(句|結構|補語|複句|句型|副詞|助詞|介詞|連詞|體貌|語氣)/.test(g)||hasPairedGrammar(normalizedGrammar)||["難道","何必","不如","恐怕","看來","據說","聽說","最好","應該","必須"].some(w=>normalizedGrammar.includes(w));
- const functionWords=new Set(["才","就","再","又","也","都","把","被","讓","給","比","跟","和","在","有","沒","不","別","而","則","即","若","雖","逐漸","突然","終於","仍然","一直","經常","通常","偶爾","甚至","只","更","最","比較","稍微","差不多","幾乎","完全","正在","正要","剛","剛才","已經","曾經","從來","慢慢","立刻","馬上","最好","應該","必須","可以","看來","恐怕","難道","不如"]);
- if(!knownItem&&!hasGrammarShape&&g.length>1&&!functionWords.has(g)){
-   out.innerHTML=`<div class="result"><div class="verdict v-bad">暫停生成：輸入可能是一般詞彙，而非語法點</div><p>「${esc(g)}」未符合已知語法結構，系統不會只因它出現在例句中就將它當成語法點。</p><p><strong>請檢查：</strong>是否應輸入完整語法形式、語法名稱，或包含該語法點的句型？例如「才藝」是詞彙，不是「才」的副詞用法。</p></div>`;
-   $("status").textContent="請修正語法點後再產生。";return;
- }
- const k=knownItem||classifyUnknown(g,e);
- const medium=k.f;
- const prompt=buildPrompt(medium,g,e,lesson,scene,k);
- const note=knownItem?`已找到內建項目：${k.k}（${k.c}）。系統依資料庫規則選擇呈現方式。`:`未收錄；系統依輸入結構與例句線索推估呈現方式，語法分析尚未獲資料庫驗證。`;
- const confidence=knownItem?"較高（資料庫規則）":k.confidence;
- const warnings=[];
- if(!knownItem)warnings.push("此為自動推估，請核對語法點、例句及呈現策略是否一致。");
- if(hasPairedGrammar(normalizedGrammar)&&!hasPairedGrammar(norm(e)))warnings.push("例句中未明顯出現語法點的成對標記，請確認例句是否能代表所輸入的句型。");
- const label=LABEL[medium];
- out.innerHTML=`<div class="result"><div class="verdict ${medium==="weak"?"v-bad":"v-ok"}">自動建議形式：${label}</div><p><strong>判斷可信度：</strong>${confidence}</p><p><strong>判斷依據：</strong>${esc(k.basis||k.r)}</p><p><strong>資料庫狀態：</strong>${esc(note)}</p><p><strong>判斷理由：</strong>${esc(k.r)}</p><p><strong>教學呈現重點：</strong>${esc(k.fo)}</p>${warnings.length?`<div class="hint">${warnings.map(esc).join("<br>")}</div>`:""}<div class="prompt-block"><h3>${label}提示詞</h3><pre id="generatedPrompt">${esc(prompt)}</pre><button class="small" onclick="cp('generatedPrompt')">複製此提示詞</button></div></div>`;
- $("status").textContent="已產生提示詞，請檢查內容後複製。";
-}
-async function writeClipboard(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}else{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw new Error("copy failed");}$("status").textContent="已複製。";}catch(err){$("status").textContent="複製失敗，請選取提示詞後手動複製。";}}
-function cp(id){const el=$(id);if(el)writeClipboard(el.innerText);}
-function copyAll(){const t=$("output").innerText.trim();if(!t||$("output").querySelector(".empty")){ $("status").textContent="請先產生提示詞。";return;}writeClipboard(t);}
-function downloadTxt(){const t=$("output").innerText.trim();if(!t||$("output").querySelector(".empty")){ $("status").textContent="請先產生提示詞。";return;}const blob=new Blob([t],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="華語語法視覺化教學提示詞.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="TXT 已下載。";}
-function clearAll(){["lesson","grammar","example","scene"].forEach(id=>$(id).value="");$("output").innerHTML='<span class="empty">填寫教學資料後，按「產生提示詞」。</span>';$("status").textContent="";}
+function switchMode(){const mode=document.querySelector('input[name="contentMode"]:checked').value;$('grammarFields').classList.toggle('hidden',mode!=='grammar');$('vocabFields').classList.toggle('hidden',mode!=='vocab');resetOutput();}
+function resetOutput(){$('output').innerHTML='<span class="empty">填寫教學資料後，按「產生提示詞」。</span>'; $('status').textContent='';lastResult=null;}
+function baseFacts(o){return [`【教學內容】${o.title}：${o.content}`,o.example?`【例句】${o.example}`:"",o.scene?`【補充情境】${o.scene}`:"",`【視覺重點】${o.strategy}；${o.focus}`].filter(Boolean).join("\n");}
+function promptFor(medium,facts){const common="忠於提供的詞義、語法功能與例句，不增添未支持的情節、因果或語意；主體清楚、背景簡潔。畫面不生成文字、拼音、字幕、標籤、浮水印或錯誤漢字。\n";const base=common+facts+"\n";
+ if(medium==="image")return `生成一張 16:9 橫式華語教學圖片。\n${base}以單一典型主體或情境呈現核心特徵，構圖簡潔、主體清楚，不使用拼貼或無關元素。`;
+ if(medium==="video")return `生成一段約 6–10 秒、16:9 華語教學短影片，依動作複雜度安排節奏。\n${base}依語意呈現必要的初始狀態、核心動作／互動及自然結果；動作連續，人物、服裝、道具與場景保持一致，不跳接、倒放或任意增加事件。`;
+ if(medium==="sequence")return `製作一張 16:9 橫式連續步驟圖，依實際變化安排 3–5 格。\n${base}依真實先後排列起始、關鍵變化與結果；每格一個階段，人物、物件、視角及場景一致，只改變必要狀態。`;
+ if(medium==="diagram")return `製作一張 16:9 華語教學關係圖／對照圖。\n${base}依語意選用固定參照物、共同尺度、分類分區或單向箭頭；閱讀方向清楚，只呈現輸入資料支持的必要關係，不自行添加未提供的標準或因果。`;
+ if(medium==="multiscene")return `製作一張 16:9 橫式多情境教學圖解，分成 2–3 格。\n${base}每格呈現不同但合理的生活情境，凸顯相同語意核心；情境具體可辨且彼此不矛盾，不把單一例子當成完整定義。`;
+ return "";}
+function alternativeFor(m){return ({image:{medium:"multiscene",reason:"若詞義有多種常見用法，可改用多情境圖解。"},video:{medium:"sequence",reason:"若重點是階段而非連續動作，可改用連續步驟圖。"},sequence:{medium:"video",reason:"若需要呈現連續動作細節，可改用短影片。"},diagram:{medium:"multiscene",reason:"若抽象關係需要生活例證，可改用多情境圖解。"},multiscene:{medium:"image",reason:"若只需呈現一個典型用法，可改用單張情境圖片。"}})[m]||null;}
+function analyze(){const mode=document.querySelector('input[name="contentMode"]:checked').value,scene=clean($('scene').value);let v,title,content,example='';
+ if(mode==='grammar'){const g=clean($('grammar').value),e=clean($('example').value);if(!g||!e){resetOutput();$('status').textContent='請先填入語法點與例句。';return;}v=classifyGrammar(g,e);title='語法點';content=g;example=e;}
+ else{const w=clean($('vocab').value),m=clean($('meaning').value),e=clean($('vocabExample').value);if(!w||!m){resetOutput();$('status').textContent='請先填入生詞與詞義；例句可選填。';return;}v=inferVocab(w,m,e);title='生詞';content=w+'；詞義：'+m;example=e;}
+ lastResult={v,title,content,example,scene,medium:v.f};renderResult();}
+function renderResult(){if(!lastResult)return;const {v,title,content,example,scene}=lastResult,medium=lastResult.medium,facts=baseFacts({title,content,example,scene,focus:v.fo,strategy:v.strategy}),p=medium==='weak'?'':promptFor(medium,facts),alt=alternativeFor(medium),statusClass=v.status==='ready'?'v-ok':v.status==='support'?'v-support':'v-bad';
+ const quality=['畫面是否呈現本次唯一教學焦點？','視覺線索是否真正支持詞義／語法功能，而非只有表面相關？','人物、物件、動作、關係和前後狀態是否一致？','是否出現輸入資料沒有支持的情節、因果或文字？',v.status==='support'?'是否搭配例句、上下文或教師講解？':'是否避免把畫面當成超出輸入內容的完整定義？'];
+ const advice=v.status==='insufficient'?'請補充必要欄位後重新產生。':v.status==='support'?'此素材採保守呈現，只提供情境線索或例證，不能取代詞義定義、語法說明及例句教學。':'生成後請檢查畫面是否忠於教學焦點及輸入資料。';
+ const promptBlock=p?`<div class="prompt-block"><h3>${esc(LABEL[medium])}提示詞</h3><pre id="mainPrompt">${esc(p)}</pre><button class="small" onclick="cp('mainPrompt')">複製這組提示詞</button></div>`:'';
+ const altLine=alt&&v.status!=='insufficient'?`<p><strong>替代媒材：</strong>${esc(LABEL[alt.medium])}。${esc(alt.reason)}</p>`:'';
+ $('output').innerHTML=`<div class="result"><div class="verdict ${statusClass}">判斷結果：${esc(STATUS_LABEL[v.status]||STATUS_LABEL.insufficient)}</div><p><strong>教學素材類型：</strong>${esc(title)}</p><p><strong>語意類型／視覺策略：</strong>${esc(v.strategy)}</p><p><strong>建議形式：</strong>${esc(LABEL[medium])}</p><p><strong>判斷依據：</strong>${esc(v.basis||'依輸入內容進行保守判斷')}</p><p><strong>判斷理由：</strong>${esc(v.r)}</p><p><strong>畫面重點：</strong>${esc(v.fo)}</p>${v.limitation?`<p><strong>使用限制：</strong>${esc(v.limitation)}</p>`:''}${altLine}<p><strong>教學建議：</strong>${esc(advice)}</p>${promptBlock}<div class="prompt-block"><h3>教師快速檢核</h3><ul>${quality.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+ $('status').textContent=medium==='weak'?'已完成判斷；目前不產生視覺提示詞。':'已產生提示詞，請檢查內容後複製。';}
+function cp(id){const el=$(id);if(!el)return;copyText(el.innerText);}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>$('status').textContent='已複製提示詞。').catch(()=>fallbackCopy(t));}else fallbackCopy(t);}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{const ok=document.execCommand('copy');$('status').textContent=ok?'已複製提示詞。':'瀏覽器未允許自動複製，請手動選取提示詞。';}catch(e){$('status').textContent='瀏覽器未允許自動複製，請手動選取提示詞。';}ta.remove();}
+function copyAll(){if(!lastResult||lastResult.medium==='weak'){ $('status').textContent='請先產生提示詞。';return;}const el=$('mainPrompt');if(el)copyText(el.innerText);}
+function downloadTxt(){if(!lastResult||lastResult.medium==='weak'){ $('status').textContent='請先產生提示詞。';return;}const t=$('output').innerText.trim(),blob=new Blob([t],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='華語教學視覺化提示詞.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function clearAll(){['grammar','example','vocab','meaning','vocabExample','scene'].forEach(id=>$(id).value='');$('modeGrammar').checked=true;switchMode();}
+// 任何輸入變動都使舊結果失效，避免複製／下載過期提示詞。
+['grammar','example','vocab','meaning','vocabExample','scene'].forEach(id=>$(id).addEventListener('input',()=>{if(lastResult)resetOutput();}));
+
+// 事件綁定集中於此，避免行內 onclick。
+document.querySelectorAll('input[name="contentMode"]').forEach(radio=>radio.addEventListener('change',switchMode));
+$('generate').addEventListener('click',analyze);
+$('copyAllBtn').addEventListener('click',copyAll);
+$('downloadBtn').addEventListener('click',downloadTxt);
+$('clearBtn').addEventListener('click',clearAll);
 </script>
 </body>
 </html>

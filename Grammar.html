@@ -494,66 +494,70 @@ main footer{max-width:none;margin:24px 0 0}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="kicker">華語教學輔助工具</div>
-  <h1>華語語法點簡報製作提示詞生成器</h1>
-  <p class="sub">輸入教學對象與語法點，必要時補充教材背景或教學範圍，產生要求 AI 直接製作語法教學簡報的提示詞；複製後貼入 AI 工具使用。本工具只產生提示詞，不會自行呼叫 AI 或製作 PPTX。</p>
+<main>
+  <header>
+    <div class="kicker">華語教學輔助工具</div>
+    <h1>華語語法點簡報製作提示詞生成器</h1>
+    <p class="sub">輸入教學對象與語法點，可補充教材背景或教學範圍，產生要求 AI 直接製作語法教學簡報的提示詞；複製後貼入 AI 工具使用。本工具只產生提示詞，不會自行呼叫 AI 或製作 PPTX。</p>
   </header>
-<div class="layout">
-<section class="panel" aria-labelledby="input-title">
-  <h2 id="input-title">教學資料</h2>
-  <div class="field">
-    <label for="learner">教學對象（TBCL）</label>
-    <select id="learner">
-      <option value="TBCL 1（基礎級）" selected>TBCL 1（基礎級）</option>
-      <option value="TBCL 2（基礎級）">TBCL 2（基礎級）</option>
-      <option value="TBCL 3（基礎級）">TBCL 3（基礎級）</option>
-    </select>
-    <div class="hint">本工具適用範圍為 TBCL 1–3（基礎級）；若教學對象不在此範圍，請改用相應程度的工具。</div>
-  </div>
-  <div class="field">
-    <label for="grammar">語法點 <span style="color:var(--bad)">（必填）</span></label>
-    <textarea id="grammar" placeholder="例如：除非……否則……；先……再……"></textarea>
-    <div class="hint">每行一項。請輸入語法結構、句型或語法功能；若只輸入單一虛詞（如「才」「就」），請補充本次要教的用法。</div>
-    <div id="grammarCheck" class="note" role="status" aria-live="polite" style="margin-top:9px">
-      輸入後會先檢查格式；此檢查只能提示可能的詞彙／主題，不能代替 AI 的語意判斷。
-    </div>
-  </div>
-  <div class="field">
-    <label for="context">教材背景／課文／例句（選填）</label>
-    <textarea id="context" placeholder="可貼上教材名稱、課文片段、例句或本課情境；沒有資料可留空。"></textarea>
-  </div>
-  <div class="field">
-    <label for="scope">教學範圍與限制（選填）</label>
-    <textarea id="scope" placeholder="例如：只教「除非……否則……」表示必要條件的用法，不延伸其他用法。"></textarea>
-  </div>
-  <div class="actions">
-    <button type="button" class="primary" id="generate">產生提示詞</button>
-    <button type="button" class="secondary" id="clear">清除</button>
-  </div>
-</section>
 
-<section class="panel" aria-labelledby="output-title">
-  <h2 id="output-title">提示詞</h2>
-  <div id="output" class="outputbox" role="region" aria-label="提示詞" aria-live="polite"><span class="empty">填寫教學資料後，按「產生提示詞」。</span></div>
-  <div class="actions">
-    <button type="button" class="primary" id="copyBottom">複製提示詞</button>
-    <button type="button" class="secondary" id="download">下載 TXT</button>
-  </div>
-  <div id="status" class="status" role="status" aria-live="polite"></div>
-</section>
-</div>
-<section class="steps">
-  <h2>使用步驟</h2>
-  <ol>
-    <li>填寫「教學資料」各欄位；標示（選填）者可留空。</li>
-    <li>按「產生提示詞」，檢查輸出內容；需要時調整教學資料後重新產生。</li>
-    <li>複製提示詞，貼入具備 PPTX 製作能力的 AI 工具使用；成品仍須由教師檢查語法、例句與教材一致性。</li>
-  </ol>
-</section>
-<footer>華語教學輔助工具｜單頁 HTML，可離線使用</footer>
-</div>
+  <section class="card" aria-labelledby="inputTitle">
+    <h2 id="inputTitle">教學資料</h2>
+
+    <div class="field">
+      <label for="learner">教學對象（TBCL）</label>
+      <select id="learner">
+        <option value="TBCL 1（基礎級）" selected>TBCL 1（基礎級）</option>
+        <option value="TBCL 2（基礎級）">TBCL 2（基礎級）</option>
+        <option value="TBCL 3（基礎級）">TBCL 3（基礎級）</option>
+      </select>
+      <div class="hint">本工具適用範圍為 TBCL 1–3（基礎級）；若教學對象不在此範圍，請改用相應程度的工具。</div>
+    </div>
+
+    <div class="field">
+      <label for="grammar">語法點 <span style="color:var(--bad)">（必填）</span></label>
+      <textarea id="grammar" placeholder="例如：除非……否則……；先……再……"></textarea>
+      <div class="hint">請每行輸入一項，填寫語法結構、句型或語法功能；若只輸入單一虛詞（如「才」「就」），請補充本次要教的用法。</div>
+      <div id="grammarCheck" class="note" role="status" aria-live="polite">輸入後會先檢查格式；此檢查只能提示可能的詞彙／主題，不能代替 AI 的語意判斷。</div>
+    </div>
+
+    <div class="field">
+      <label for="context">教材背景／課文／例句（選填）</label>
+      <textarea id="context" placeholder="可貼上教材名稱、課文片段、例句或本課情境；沒有資料可留空。"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="scope">補充限制（選填）</label>
+      <textarea id="scope" placeholder="例如：只教「除非……否則……」表示必要條件的用法，不延伸其他用法。"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="primary" type="button" id="generate">產生提示詞</button>
+      <button class="secondary" type="button" id="clear">清除</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="outputTitle">
+    <h2 id="outputTitle">提示詞</h2>
+    <div id="output" class="outputbox" role="region" aria-label="提示詞" aria-live="polite"><span class="empty">填寫教學資料後，按「產生提示詞」。</span></div>
+    <div class="actions">
+      <button class="primary" type="button" id="copyBottom">複製提示詞</button>
+      <button class="secondary" type="button" id="download">下載 TXT</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="steps">
+    <h2>使用步驟</h2>
+    <ol>
+      <li>填寫「教學資料」各欄位；標示（選填）者可留空，「語法點」為必填。</li>
+      <li>按「產生提示詞」，檢查輸出內容；需要時調整教學資料後重新產生。</li>
+      <li>複製提示詞，貼入具備簡報製作能力的 AI 工具使用；成品仍須由教師核對語法、例句與教材一致性。</li>
+    </ol>
+  </section>
+
+  <footer>華語教學輔助工具｜單頁 HTML，可離線使用</footer>
+</main>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -636,33 +640,42 @@ function makePrompt(){
 
   const prompt = `# 華語語法教學簡報製作
 
-請以具備華語教學專業的教師身分，為 **${data.learner}** 的非母語學習者製作一份可直接用於課堂的語法教學簡報，並交付完整、可下載的 PowerPoint（.pptx）檔案。
+請以具備華語教學專業的教師身分，為 **${data.learner}** 的非母語學習者製作可直接授課的語法簡報，並交付完整、可下載的 PowerPoint（.pptx）檔案。
 
 ## 教學資料
 - 目標語法：${data.grammar}
-- 教材背景／課文／例句：${data.context || '未提供。不得假稱內容出自特定教材；可自行設計適切情境與例句，並視需要標示為自編。'}
-- 教學範圍：${data.scope || '聚焦目標語法最核心、最適合所選程度的用法，不自行擴大至其他用法。'}
+- 教材背景／課文／例句：${data.context || '未提供；不得假稱內容出自特定教材。可自行設計自然例句與情境，並標示為自編。'}
+- 教學範圍：${data.scope || '聚焦所選程度最核心且適切的用法，不任意擴大範圍。'}
 
-## 教學判斷與必要限制
-1. **先確認語法點**：判斷輸入是否為語法形式或語法功能，而非一般詞彙、人物或主題。若不是，暫停製作並說明原因；若形式或目標用法不明確，先提出最必要的澄清問題，不可猜測。
-2. **確認程度適切性**：依${data.learner}檢查語法點、教學深度、詞彙、句長與任務難度。若明顯超出程度，先指出問題並詢問是否調整，不可為配合輸入而硬教。
-3. **控制教學範圍**：若語法形式有多種用法，只教本次指定且適合該程度的用法；未指定時，選擇最核心且可合理確認的一項，若仍有歧義則先詢問。若輸入多個語法點，先判斷是否相關且適合合教；不相關或負荷過高時，先建議拆分。
-4. **教材忠實性**：不得虛構教材原文、例句、課次或來源。教師提供的內容應優先採用，不可擅自改變其原意；必要的補充例句須自然、正確，並與教材內容清楚區分。
-5. **詞彙與語言控制**：未提供詞彙表時，預設使用所選 TBCL 程度常見且已學可能性高的詞語；必要新詞從簡並提供理解線索。不得以艱深術語解釋基礎語法，教師用語與學生指令也須符合程度。
-6. **語言正確性**：確認語法說明、句型格式、語序、搭配、語用條件及例句自然度；不得把相近但不同的語法功能混為一談。若存在地域或語境差異，僅在影響教學時簡要說明。
+## 教學判斷
+- 先確認輸入是語法形式或功能，而非一般詞彙／主題；若無法判定或目標用法有歧義，先提出必要澄清，不可猜測。
+- 依 ${data.learner} 控制語法深度、詞彙、句長、教師用語與任務難度。明顯超出程度時，說明原因並詢問是否調整。
+- 多個語法點須確認彼此相關且適合合教；若不相關或負荷過高，建議拆分。多義語法只教指定範圍；未指定時選最核心且可確認的用法，仍有歧義則先詢問。
+- 忠於教師提供的教材，不虛構原文、例句、課次或來源；補充例句須自然正確，並與教材內容區分。
+- 使用符合程度的常用詞彙與簡明語言，避免艱深術語；確認語法形式、語序、搭配、語用條件及例句自然度，不混淆相近用法。地域差異僅在影響教學時說明。
 
 ## 教學設計
-依目標語法的特性安排教學流程，不套用僵化模板。內容應涵蓋必要的情境導入、形式與意義理解、例句觀察、使用條件或易混淆點、循序練習及實際溝通應用；可合併或省略不適用的環節。練習須真正檢核目標語法：封閉題附正確答案，開放任務提供示例答案或明確評量重點。避免無關活動、重複講解及超出程度的延伸。
+依語法特性安排流程，不套用固定模板。涵蓋必要的情境導入、形式與意義理解、例句觀察、使用條件／易混點、循序練習及溝通應用；可合併或省略不適用環節。練習須檢核目標語法：封閉題附答案，開放任務附示例答案或評量重點。避免重複、無關活動及超程度延伸。
 
-## PPTX 成品要求
-1. **直接製作並交付可下載的 .pptx 檔案**；不可只提供教案、大綱、逐頁文字稿或製作建議取代簡報成品。
-2. 張數由教學內容與學習負荷決定，不為湊張數而重複。每張均須有明確教學目的、標題及完整可用的學生畫面內容；不能只留下標題或空泛提示。
-3. 學生畫面文字精簡易讀。教師提示、答案、教學提醒宜放入講者備註；若無法加入備註，集中放在簡報末段的教師參考頁，並與學生授課頁清楚區隔。
-4. 視覺須服務理解：依需要製作情境圖、語法標示、對照表、流程或句型結構圖；若使用圖片，須與例句及教學情境一致，不可用裝飾性或容易誤導的圖像代替教學內容。
-5. 全份簡報維持一致且適合教室投影的字體、配色、字級與版面層次；確保文字清晰、對比足夠、版面不擁擠，不可用過小字體塞入過多內容。
-6. 完成後逐項檢查語法正確性、TBCL 程度適切性、教材忠實性、例句自然度、練習答案及檔案完整性；修正問題後再交付。
+## 簡報製作與交付
+- 直接製作並交付可下載的 .pptx，不可只交教案、大綱或逐頁文字稿。張數依教學需要決定，不為湊頁而重複；每頁須有明確目的、可直接使用的學生內容及清楚簡潔的標題，讓學生能立即掌握該頁重點。
+- 學生畫面精簡；教師講解、答案及提醒放入講者備註，無法使用備註時另設清楚區隔的教師參考頁。
+- 視覺服務教學理解，按需使用情境圖、句型結構圖、語法標示及對照表；圖片須準確呈現例句與語法所表達的情境，不得使用可能造成語意或語法理解誤解的圖像，也不用無關裝飾圖。
+- 全份簡報保持一致、清晰且適合投影。完成後檢查語法、程度、教材忠實性、例句、答案及檔案完整性；若支援預覽或轉圖，逐頁檢查溢出、重疊、裁切及實際字級／顏色，不可只檢查文字。
 
-若必要資訊不足，先提問，不要臆測後直接製作；其餘未指定的設計細節，請依教學專業自行做合理決定。`;
+## 語法頁視覺規範
+僅適用於介紹、拆解或練習目標句型的頁面；情境導入、活動及教師參考頁可依功能調整。
+
+- **字體與字級：**中文使用無襯線黑體，優先思源黑體（Noto Sans TC／Source Han Sans TC）。句型公式 40–48 pt、粗體，置於上方或主要視覺區；中文例句 32–36 pt，每頁最多 2–3 句；功能／必要解釋 24–28 pt；拼音 18–20 pt、淺灰色。均須設定為 PowerPoint 實際 pt 字級。空間不足就拆頁，不得縮小核心字級。
+- **拼音：**公式不加拼音。例句只為本級可能不熟悉的重要新詞或易讀錯處標注，不逐字、逐句全面標注；置於對應漢字下方或附近。TBCL 1–3 可依識讀需求提供；程度較高或已熟悉的內容不加。拼音與聲調須正確，不可取代漢字。
+- **結構：**優先用公式、分段、括號、箭頭、色塊或對齊呈現句型，例如「S + V + 了 + O」。依語法特性選用合適結構，不可硬套公式或為簡化而扭曲語法；必要時標示固定成分、可替換位置及語序限制。
+- **色彩：**每個目標語法點設定固定識別色；公式中的核心標記與例句中對應詞語使用完全相同的顏色，整份簡報一致。其他成分維持深色，避免過多顏色；不可只靠顏色區分，必要時加底線、框線或標籤。
+- **功能說明：**英文或其他媒介語的功能說明限一行，例如「Expressing past experience」。避免長篇定義；重要語用限制仍須以短標籤、情境或對話呈現，詳細教師解說放備註。
+
+## 最終檢查
+確認公式、例句及解釋符合指定字級；每頁例句不超過 2–3 句；公式無拼音，拼音僅標必要詞語；公式與例句的目標語法標記同色；結構與語用條件清楚；投影無溢出、重疊或裁切。若不符合，先調整或拆頁再交付。
+
+若必要資訊不足，先提問；其餘未指定的設計細節，依教學專業合理決定。`;
 
   $('output').textContent = prompt;
   $('status').textContent = '已產生提示詞，請檢查內容後複製。';
@@ -704,10 +717,10 @@ $('download').addEventListener('click', () => {
     $('status').textContent = '請先產生提示詞。';
     return;
   }
-  const blob = new Blob(['\ufeff', text], {type:'text/plain;charset=utf-8'});
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'TBCL1-3_語法教學簡報提示詞.txt';
+  a.href = url; a.download = '語法教學簡報提示詞.txt';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
